@@ -1,10 +1,10 @@
 import React from 'react';
-import { ChevronRight, ExternalLink, Lightbulb, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { ChevronRight, CircleHelp, ExternalLink, Lightbulb, MessageCircle, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { openPonderNavigation } from '../../../../services/ponder/pagePonderTarget';
 import { BUILD_KIND_TAGS, getBuildKind } from '../../../../utils/buildProvenance';
 import { PRIMARY_MODIFIER_LABEL } from '../../../../utils/platform';
-import { JoinCommunityButton } from '../../../shared/JoinCommunityButton';
+import { openDiscordInvite } from '../../../shared/discordCommunity';
 import { QQ_COMMUNITY_GROUP_NUMBER } from '../../../shared/qqCommunity';
 import { HELP_TAB_PLAYER_CONTROLS, HELP_TAB_PRIMARY_SHORTCUTS } from '../../userGuideContent';
 import { Button, CopyButton, CopyValue, Group, Keys, Row, type SettingsGroupDef } from '../kit';
@@ -21,9 +21,8 @@ import { iconLabel } from './iconLabel';
 // is not in pages/index.ts and the search does not list it; the settings window mounts it itself
 // and hands it the two dialogs it opens.
 
-// 社区仓库（folia-ce/folia-web）：本站 folia-ce.cn 的部署来源；同步上游时别让链接被带回上游原版。
-const REPOSITORY_URL = 'https://github.com/folia-ce/folia-web';
-const REPOSITORY_NAME = 'folia-ce/folia-web';
+const REPOSITORY_URL = 'https://github.com/chthollyphile/folia-major';
+const REPOSITORY_NAME = 'chthollyphile/folia-major';
 const BUILD_KIND = getBuildKind();
 const VERSION_INFO = (__DOCKER_STACK_VERSION__
     ? `${__APP_VERSION_LABEL__} v${__APP_VERSION__} · Stack ${__DOCKER_STACK_VERSION__} · ${__COMMIT_HASH__}`
@@ -34,8 +33,6 @@ const VERSION_INFO = (__DOCKER_STACK_VERSION__
 
 const SHORTCUTS: SettingsGroupDef = { id: 'helpShortcuts', titleKey: 'help.keyboardShortcuts' };
 const PLAYER_KEYS: SettingsGroupDef = { id: 'helpPlayerControls', titleKey: 'help.playerControls' };
-// 只留这一行群号：原来那一整组（文档 / Discord / 配置 AI 的入口）随 AI 功能一起去掉了，
-// 标题借用「遇到问题？」—— 这一行现在就是「找不到答案时去哪问」。
 const SUPPORT: SettingsGroupDef = { id: 'helpSupport', titleKey: 'aiHelp.title' };
 const ABOUT: SettingsGroupDef = { id: 'helpAbout', titleKey: 'help.version' };
 
@@ -95,13 +92,12 @@ const KeyRow: React.FC<KeyRowProps> = ({ label, withPrimaryModifier, keys }) => 
 type HelpPageProps = {
     onOpenReleaseNotes: () => void;
     /** Opens the 遇到问题？ dialog. */
+    onOpenAiHelp: () => void;
     /** A click on the "Project:" label; the settings window counts them. */
     onProjectLabelClick: () => void;
-    /** 打开 AI 帮助弹窗（上游恢复 AI 生成后的入口；弹窗本身可空实现）。 */
-    onOpenAiHelp?: () => void;
 };
 
-const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onProjectLabelClick }) => {
+const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, onProjectLabelClick }) => {
     const { t } = useTranslation();
 
     return (
@@ -148,17 +144,13 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onProjectLabelC
             </div>
 
             <Group def={SUPPORT} bare>
+                <Row label={iconLabel(CircleHelp, t('aiHelp.openButton'))} onClick={onOpenAiHelp} />
+                <Row label={iconLabel(MessageCircle, t('help.joinDiscord'))} onClick={openDiscordInvite} />
                 {/* A QQ group has no link that opens it: the row gives its number to copy. */}
                 <Row label={iconLabel(Users, t('help.communityQq'))}>
                     <CopyValue value={QQ_COMMUNITY_GROUP_NUMBER} />
                 </Row>
             </Group>
-
-            {/* 加入群聊的弹窗入口：沿用「加入社区」那颗胶囊，点开向上弹出菜单，
-                菜单里是 QQ 自助交流群，点它复制群号（QQ 群没有能直接打开的入群链接）。 */}
-            <div className="mt-2 flex justify-center">
-                <JoinCommunityButton />
-            </div>
 
             <Group def={ABOUT} bare>
                 <Row label={t('help.version')}>
@@ -168,8 +160,6 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onProjectLabelC
                         <CopyButton text={VERSION_INFO} />
                     </span>
                 </Row>
-                {/* 版本下面固定说一句「免费」：这一行是用户来找「我装的是什么」时一定会看到的地方。 */}
-                <Row sub notice={t('help.freeNotice')} />
                 {BUILD_KIND !== 'official' && (
                     <Row sub notice={t(BUILD_KIND === 'unofficial' ? 'options.unofficialBuildNotice' : 'options.selfHostedBuildNotice')} />
                 )}
@@ -181,16 +171,7 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onProjectLabelC
                         <button type="button" onClick={onProjectLabelClick} className="cursor-default">{t('help.madeBy')}</button>
                     )}
                 >
-                    {/*
-                     * 这颗就是「跳仓库」的那颗按钮 —— 以前用的是 quiet 那一档（24px 高、次级
-                     * 文字色、没有底），手机上再乘一遍界面缩放就只剩指甲盖那么一点，而它的行
-                     * 标题写的是「项目：」—— 一行没有任何链接暗示的字里藏着一粒灰字，看上去
-                     * 就跟「仓库链接被删了」一模一样。
-                     *
-                     * 所以改成常规那一档（Button 缺省即 fill）：有底色和自身高度，看得出来能
-                     * 按；外链图标保留。行标题（含那个数到第七下出猫的点击）一个字都不动。
-                     */}
-                    <Button onClick={() => openOutsideLink(REPOSITORY_URL)}>
+                    <Button variant="quiet" onClick={() => openOutsideLink(REPOSITORY_URL)}>
                         {REPOSITORY_NAME}
                         <ExternalLink size={12} />
                     </Button>
@@ -201,5 +182,3 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onProjectLabelC
 };
 
 export default HelpPage;
-
-

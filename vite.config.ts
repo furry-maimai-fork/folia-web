@@ -4,6 +4,7 @@ import { type ConfigEnv, type UserConfig, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { commandPinyinPlugin } from './dev/pinyin/commandPinyinPlugin.mjs';
 import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs';
+import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
 import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride } from './dev/build/buildIdentity.mjs';
@@ -204,9 +205,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
     .slice(0, 12)}`;
 
   return {
-    // 纯静态版：部署路径由环境变量定（GitHub Pages 是 /<repo>/，自托管在根目录是 /）。
-    // ELECTRON 走相对路径（打包进 exe 后从文件系统加载）。
-    base: process.env.ELECTRON === 'true' ? './' : (process.env.FOLIA_BASE_PATH || '/'),
+    base: process.env.ELECTRON === 'true' ? './' : '/',
     worker: {
       format: 'es'
     },
@@ -270,13 +269,16 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
         // .claude holds the git worktrees of parallel sessions, each a full checkout of the repo:
         // watched, they cost one handle per file (hundreds of thousands on Windows), and setting
         // those up starves the dev server for minutes before it answers the first page.
-        ignored: ['**/release/**', '**/models/**', '**/.claude/**'],
+        // dist-mods/ is the build output of the source mods (dev/sources/build.mjs --watch rewrites it); the app's
+        // main process reloads it, the page never imports it.
+        ignored: ['**/release/**', '**/models/**', '**/.claude/**', '**/dist-mods/**'],
       },
     },
     plugins: [
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
+      webSourcePlugin(),
       icuFoliaDataPlugin(),
       nebbiaStrokesPlugin(),
       react(),
@@ -334,11 +336,13 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       '__APP_VERSION__': JSON.stringify(JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')).version),
       '__APP_VERSION_LABEL__': JSON.stringify(appVersionLabel),
       '__APP_RELEASE_CHANNEL__': JSON.stringify(appReleaseChannel),
-      '__DOCKER_STACK_VERSION__': JSON.stringify(dockerStackVersion),
+      '__DOCKER_STACK_VERSION__': JSON.stringify(dockerStackVersion)
     },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
+        // 音源模组共用的纯函数（packages/folium-source-kit），宿主和 sources/ 都从包的入口取。
+        '@folia/folium-source-kit': path.resolve(__dirname, './packages/folium-source-kit/src/index.ts'),
       }
     }
   };

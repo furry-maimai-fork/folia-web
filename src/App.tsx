@@ -7,6 +7,7 @@ import SceneHost from './components/scenes/engine/SceneHost';
 import CommandPalette from './components/command-palette/CommandPalette';
 import AddToPlaylistHost from './components/app/AddToPlaylistHost';
 import ScratchpadHost from './components/app/scratchpad/ScratchpadHost';
+import { SongNotePinHost } from './components/song-notes/SongNoteProgress';
 import { useScratchpadPlayback, useScratchpadQueuePort } from './components/app/scratchpad/useScratchpadPlayback';
 import { useCommandPalette } from './components/command-palette/useCommandPalette';
 import { useCommandPaletteContext } from './hooks/useCommandPaletteContext';
@@ -20,6 +21,7 @@ import { useProviderSignOut } from './components/app/dialogs/useProviderSignOut'
 import LoginHost from './components/login/LoginHost';
 import { useSettingsDialogModel } from './components/app/dialogs/useSettingsDialogModel';
 import AppOverlays from './components/app/overlays/AppOverlays';
+import SurfacePlaybackHost from './components/app/playback/surface/SurfacePlaybackHost';
 import PonderHost from './components/ponder/PonderHost';
 // Lazy so animejs (~38KB gz) stays out of the bootstrap chunk: this overlay only ever draws when the
 // animation switch is on AND the mode is automix, both off by default, so it is mounted only then.
@@ -30,10 +32,9 @@ import { useVisualizerAroundWall, wallExitCompleted, WALL_LAYER } from './compon
 import { useMorphKeepsHost } from './components/collectionFlight';
 import { UserGuideModal } from './components/modal/UserGuideModal';
 import ReleaseNotesDialog from './components/modal/ReleaseNotesDialog';
-import CanxuebanNotice from './components/app/notices/CanxuebanNotice';
-import FreeSoftwareNoticeModal from './components/modal/FreeSoftwareNoticeModal';
 import LegacyModelsPrompt from './components/modal/LegacyModelsPrompt';
 import { PlaybackEntryViewPrompt } from './components/modal/playback-entry-view/PlaybackEntryViewPrompt';
+import { LocalFolderAccessPrompt } from './components/local-folder-access/LocalFolderAccessPrompt';
 import { useStartupExperienceGate } from './hooks/useStartupExperienceGate';
 import { useAppDialogsModel } from './components/app/dialogs/useAppDialogsModel';
 import { useHomeModel } from './components/app/home/useHomeModel';
@@ -77,14 +78,13 @@ import { Album, Artist, LyricData, Theme, PlayerState, SongResult, ReplayGainMod
 import type { LocalSong } from './types';
 import { getLocalSongArrayBuffer } from './services/localMusicService';
 import { registerLocalTrackFileReader } from './services/analysis/trackAudio';
-import type { MediaId, ProviderCollection } from './types/onlineMusic';
+import type { MediaId } from './types/onlineMusic';
 import { resolveSongCatalogRef } from './services/onlineMusic/catalogRefs';
 import { omni } from './services/onlineMusic/omni';
 import { consumeProgrammaticPause, playbackFade } from './services/playbackFade';
 import { getSongAlbumLabel, getSongArtistLabel, getSongCoverUrl } from './services/onlineMusic/songMetadata';
 import { isNavidromeEnabled } from './services/navidromeService';
 import { useAppNavigation } from './hooks/useAppNavigation';
-import { useNeteaseLibrary } from './hooks/useNeteaseLibrary';
 import { useLibraryAccountController } from './library/app/useLibraryAccountController';
 import { createLibraryAccountSwitchCleanupPort } from './library/app/createLibraryAccountPort';
 import { useAppWallToolsHost } from './components/app/wall-tools/useAppWallToolsHost';
@@ -106,6 +106,7 @@ import { useHifiMediaSessionKeepAlive } from './components/hifi/useHifiMediaSess
 import { useHifiMpris } from './components/hifi/useHifiMpris';
 import { useHifiWebRouteNotice } from './components/hifi/useHifiWebRouteNotice';
 import { isHifiRoute, useHifiTrackStore } from './services/hifi/hifiPlayback';
+import { useStemMixer } from './services/stemMixer/useStemMixer';
 import { hifiEngine } from './services/hifi/hifiEngine';
 import { selectHifiEngineConfig, useHifiSettingsStore } from './stores/useHifiSettingsStore';
 import { useElectronDisplaySleepBlocker } from './hooks/useElectronDisplaySleepBlocker';
@@ -118,7 +119,6 @@ import { useElectronVideoExportController } from './hooks/useElectronVideoExport
 import { useElectronWindowPlaybackHandoff } from './components/app/playback/restore/useElectronWindowPlaybackHandoff';
 import { useMediaSessionBridge } from './hooks/useMediaSessionBridge';
 import { usePlayerChromeAutoHide } from './hooks/usePlayerChromeAutoHide';
-import { usePlayerSurfaceGestures } from './hooks/usePlayerSurfaceGestures';
 import { useMacWallpaperHitRegions } from './hooks/useMacWallpaperHitRegions';
 import { useIdleCursorHide } from './hooks/useIdleCursorHide';
 import { usePlaybackAudioBridge } from './components/app/playback/bridges/usePlaybackAudioBridge';
@@ -145,7 +145,7 @@ import { useStagePlaybackController } from './components/app/playback/useStagePl
 import { useSongThemeAutoGeneration } from './hooks/useSongThemeAutoGeneration';
 import { useThemeController } from './hooks/useThemeController';
 import { useOnlineSongMetadataHydration } from './hooks/useOnlineSongMetadataHydration';
-import { resolveCommandPaletteSearchSource, resolveSearchSource, useSearchNavigationStore } from './stores/useSearchNavigationStore';
+import { isLibrarySearchCollection, resolveCommandPaletteSearchSource, resolveSearchSource, type SearchCollectionResult, useSearchNavigationStore } from './stores/useSearchNavigationStore';
 import { useOnlineProviderAccountStore } from './stores/useOnlineProviderAccountStore';
 import { useShallow } from 'zustand/react/shallow';
 import { clampMediaVolume, toSafeRemoteUrl } from './utils/appPlaybackHelpers';
@@ -771,14 +771,6 @@ export default function App() {
         loadMoreSearchResults: state.loadMoreSearchResults,
     })));
 
-    // Netease Library Hook
-    // the NetEase account as the account store holds it
-    const {
-        user,
-        playlists,
-        cloudPlaylist,
-    } = useNeteaseLibrary();
-
     // Every platform's account is read and signed out of through omni (services/onlineMusic/account/),
     // NetEase like the others.
     // 在线账户 controller（Library v2 · A4）：登录、选平台、切换确认与登出都在 core，App 只交出退出与退出前的那一问
@@ -866,7 +858,6 @@ export default function App() {
         toggleTransparentModeWithHandoff,
     } = useElectronWindowPlaybackHandoff({
         isElectronWindow,
-        userId: user?.id,
         navigateToPlayer,
         audioRef,
         mainPlaybackSnapshotRef,
@@ -911,12 +902,10 @@ export default function App() {
         openLyricMatch,
         closeLyricMatch,
         loadLocalSongs,
-        loadLocalPlaylists,
+        loadFoliaPlaylists,
         onRefreshLocalSongs,
-        isLocalSongLiked,
-        saveCurrentQueueAsLocalPlaylist,
-        addPickedSongsToLocalPlaylist,
-        createLocalPlaylistWithSongs,
+        isFoliaSongLiked,
+        saveCurrentQueueAsPlaylist,
         addPickedSongsToOnlinePlaylist,
         createOnlinePlaylistWithSongs,
         addPickedSongsToNavidromePlaylist,
@@ -938,7 +927,6 @@ export default function App() {
         handleAutoMatchBestLyricForCurrentSong,
         handleLike,
     } = useLibraryPlaybackController({
-        userId: user?.id,
         setLyrics,
         setIsLyricsLoading,
         lyricsLoadingWritesRef,
@@ -954,7 +942,6 @@ export default function App() {
     });
 
     useSessionRestoreController({
-        userId: user?.id,
         blobUrlRef,
         currentOnlineAudioUrlFetchedAtRef,
         setLyrics,
@@ -962,7 +949,7 @@ export default function App() {
         persistLastPlaybackCache,
         clearPersistedStagePlaybackCache,
         loadLocalSongs,
-        loadLocalPlaylists,
+        loadFoliaPlaylists,
         canRestoreSession: windowPlaybackHandoffRestoreStatus === 'none',
         shouldAutoPlayRef: shouldAutoPlay,
     });
@@ -996,8 +983,7 @@ export default function App() {
         t,
         queueAddBehavior,
         audioQuality,
-        userId: user?.id,
-    }), [currentSong, playQueue, persistLastPlaybackCache, t, queueAddBehavior, audioQuality, user?.id]);
+    }), [currentSong, playQueue, persistLastPlaybackCache, t, queueAddBehavior, audioQuality]);
 
     // --- Effects ---
 
@@ -1035,8 +1021,8 @@ export default function App() {
         isNowPlayingStageActive,
         shouldNavigateToPlayerOnTrackChange: currentView !== 'lattice',
         localSongs,
+        localPlaylists,
         localLibraryCatalog,
-        userId: user?.id,
         setLyrics,
         setIsLyricsLoading,
         navigateToPlaybackView,
@@ -1097,14 +1083,18 @@ export default function App() {
         }
         setStatusMsg({ type: 'error', text: t('search.catalogUnavailable') });
     }, [navigateToCollection, setStatusMsg, t]);
-    const handleSearchResultCollectionOpen = useCallback((collection: ProviderCollection) => {
-        navigateToCollection(createSearchResultCollection(collection), 'search');
+    const handleSearchResultCollectionOpen = useCallback((collection: SearchCollectionResult) => {
+        // 本地与 Navidrome 的结果本来就是集合描述；在线平台的 omni 集合要转一下。
+        navigateToCollection(
+            isLibrarySearchCollection(collection) ? collection : createSearchResultCollection(collection),
+            'search',
+        );
     }, [navigateToCollection]);
 
     usePlaybackUiEffects({
         statusMsg,
         loadLocalSongs,
-        loadLocalPlaylists,
+        loadFoliaPlaylists,
         localMusicUpdatedEvent: LOCAL_MUSIC_UPDATED_EVENT,
         blobUrlRef,
         volumePreviewFrameRef,
@@ -1163,6 +1153,14 @@ export default function App() {
     });
 
     automixRef.current = automix;
+    // 分轨调音台：automix 关着、不在 HiFi / 外部播放器上时，在 deck 上按四轨强度改写元素的声音（services/stemMixer）。
+    useStemMixer({
+        audioRef,
+        audioContextRef,
+        getActiveChain: automix.getActiveChain,
+        hifiBlocked: hifiBlocksAutomix,
+        externalBlocked: externalBlocksAutomix,
+    });
     // The route flipping to HiFi silences both decks and suspends the AudioContext before mpv opens the device.
     useWebEngineYield({ audioRef, audioContextRef, automix });
 
@@ -1429,7 +1427,7 @@ export default function App() {
         cachedCoverUrl: displayCoverUrl ?? cachedCoverUrl,
         playerState: displayPlayerState,
         isNowPlayingStageActive,
-        unknownArtistLabel: t('ui.unknownArtist'),
+        unknownArtistLabel: t('player.unknownArtist'),
         mediaSessionPlayRef,
         mediaSessionPauseRef,
         mediaSessionPrevRef,
@@ -1492,7 +1490,7 @@ export default function App() {
         isTrackTransitionAudible: automix.isTransitionAudible,
         // Keyed on the displayed track, so the like state matches the song the remote is showing
         // while a blend is held rather than the one arriving underneath it.
-        isLiked: resolveSongLiked(displaySong, { isLocalSongLiked, starredNavidromeSongIds }),
+        isLiked: resolveSongLiked(displaySong, { isFoliaSongLiked, starredNavidromeSongIds }),
         onLike: handleLike,
     });
 
@@ -1544,32 +1542,6 @@ export default function App() {
         pausePlayback,
         resumePlayback,
         syncStageLyricsClock,
-    });
-
-    /**
-     * 播放页可视层上的手势：左右滑动切歌、单击翻转控件显隐、双击暂停 / 继续。
-     *
-     * 挂在最底下那层可视化背景上（下面 data-testid="player-visual-surface" 那个 div）：播放条、
-     * 按钮、歌词轨都是它的兄弟节点或自带手势，所以拖进度条、滚歌词不会误触；反过来在歌词区域上
-     * 划，事件会冒泡上来，一样算数。判定（阈值 / 横纵比 / 双击窗口）在 utils/ 里，能脱开 DOM 单测。
-     *
-     * 「始终显示」那一档单击不接管：用户明确说了别收，那就别收（双击暂停照旧）。
-     *
-     * 位置必须在 togglePlay / handleContainerClick 之后：它们是上面 usePlaybackInteractionBridge
-     * 解构出来的 const，同样在 handleNextTrack / handlePrevTrack 之后 —— 在这之前读会撞上 TDZ
-     * （运行时直接抛 ReferenceError，类型检查发现不了）。
-     */
-    const playerSurfaceGestures = usePlayerSurfaceGestures({
-        isPlayerPage: currentView === 'player',
-        isPanelOpen,
-        // `auto-hide` 那一档的显隐归空闲时钟管：它每次 pointerdown 会先把控件显出来，
-        // 于是这里延迟执行的翻转只会一路藏下去，「再点一下恢复」就永远不成立。
-        canToggleChrome: playerChromeVisibilityMode !== 'always-visible' && playerChromeVisibilityMode !== 'auto-hide',
-        setIsPlayerChromeHidden,
-        onClosePanel: handleContainerClick,
-        onTogglePlayback: togglePlay,
-        onNext: () => { void handleNextTrack(); },
-        onPrev: handlePrevTrack,
     });
 
     const { personalFmSelection, personalFmSelectionLabel, isPersonalFmModeSupported, setPersonalFmSelection } = usePersonalFmModeController({
@@ -1798,7 +1770,7 @@ export default function App() {
         runAutoMatchBestLyric: handleAutoMatchBestLyricForCurrentSong,
         toggleCurrentSongPureMusicMark: handleToggleCurrentSongPureMusicMark,
         toggleSongLike: handleLike,
-        isSongLiked: resolveSongLiked(displaySong, { isLocalSongLiked, starredNavidromeSongIds }),
+        isSongLiked: resolveSongLiked(displaySong, { isFoliaSongLiked, starredNavidromeSongIds }),
 
         navigateToHome,
         navigateToPlayer,
@@ -2145,7 +2117,7 @@ export default function App() {
         controlsDisabled: isNowPlayingControlDisabled,
         isLyricsLoading,
         persistQueue: persistLastPlaybackCache,
-        refreshQueuePrefetch: (song, previous, next) => refreshPrefetchAfterQueueEdit(song, previous, next, audioQuality, user?.id),
+        refreshQueuePrefetch: (song, previous, next) => refreshPrefetchAfterQueueEdit(song, previous, next, audioQuality),
     });
 
     const visualizerRendererModel = useVisualizerRendererModel({
@@ -2213,7 +2185,7 @@ export default function App() {
         removeQueueSong,
         moveQueueSong,
         clearQueue,
-        saveCurrentQueueAsLocalPlaylist,
+        saveCurrentQueueAsPlaylist,
     });
     // 遥控窗口展开的队列：点歌、下一首播放、移到末尾、移除，走浮岛的同一组队列动作。
     useRemoteQueueCommands(wallToolsHost, playQueue, isNowPlayingControlDisabledRef);
@@ -2226,15 +2198,13 @@ export default function App() {
         togglePlayback: togglePlay,
         enterPlaybackView: navigateFromPlayerCapsule,
         refreshOnlineProviderPlaylists: refreshActiveProviderPlaylists,
-        user,
-        playlists,
-        cloudPlaylist,
         focusedPlaylistIndex,
         setFocusedPlaylistIndex,
         navigateToSearch,
         localSongs,
         localLibraryCatalog,
         localPlaylists,
+        onRefreshLocalPlaylists: loadFoliaPlaylists,
         onRefreshLocalSongs,
         onAddLocalSongToQueue: handleLocalQueueAdd,
         localMusicState,
@@ -2255,7 +2225,7 @@ export default function App() {
         onPopCollectionTo: popCollectionTo,
         onBackCollection: backCollection,
     });
-    const scratchpadPlayback = useScratchpadPlayback(homeModel.surfaceProps, handleQueueAddAndPlay);
+    const scratchpadPlayback = useScratchpadPlayback(homeModel.surfaceProps, handleQueueAddAndPlay, seekMainAudio);
     const scratchpadQueue = useScratchpadQueuePort(playSong, setQueueOrder, shuffleQueue);
     const playerDisplayCatalogIndex = useMemo(() => buildLocalLibraryIndex(
         localLibraryCatalog.entities,
@@ -2321,13 +2291,13 @@ export default function App() {
         removeQueueSong,
         moveQueueSongToEnd,
         moveQueueSongToNext,
-        saveCurrentQueueAsLocalPlaylist,
+        saveCurrentQueueAsPlaylist,
         accountController,
         handleSyncData: handleActiveProviderSyncData,
         isSyncing: isProviderSyncing,
         handleToggleDaylight: toggleDaylightMode,
         // Derived inside the hook, but these are the sources only App.tsx holds.
-        isLocalSongLiked,
+        isFoliaSongLiked,
         shouldHidePlayerRightPanelButton,
         localSongs,
         localLibraryCatalog,
@@ -2887,6 +2857,9 @@ export default function App() {
             </AnimatePresence>
             </WallToolsDockHost>
 
+            {/* Folium `playback.surface`: a source's own picture under the player page, kept for the window's life. */}
+            <SurfacePlaybackHost visible={currentView === 'player'} />
+
             {/* --- VISUALIZER (Background Layer & Main Click Target) --- */}
             {/* 指针隐藏跟着控制栏的空闲时钟走，不另起一套计时：控件收起时页面上已经没有可点的东西，
                 所以指针一起消失；任何鼠标移动都会同时唤回两者。class 只挂在这个视觉层容器上，
@@ -2898,13 +2871,7 @@ export default function App() {
                 data-testid="player-visual-surface"
                 data-library-backdrop-blur={blursVisualizerBackdrop || undefined}
                 style={visualizerBackdropStyle(blursVisualizerBackdrop)}
-                // 单击 / 双击 / 左右滑动都挂在这一层上（见上面 playerSurfaceGestures 的注释）：
-                // 滑动切完歌补发的那个 click 由 onClick 里的 consumeSuppressedClick 吃掉。
-                onClick={playerSurfaceGestures.onClick}
-                onPointerDown={playerSurfaceGestures.onPointerDown}
-                onPointerMove={playerSurfaceGestures.onPointerMove}
-                onPointerUp={playerSurfaceGestures.onPointerUp}
-                onPointerCancel={playerSurfaceGestures.onPointerCancel}
+                onClick={handleContainerClick}
             >
                 <PlayerBottomBarLayoutContext.Provider value={currentView === 'player'}>
                     {shouldMountVisualizer && <SceneHost {...visualizerRendererModel} songThemePair={songThemePair} animateStyleSwitch />}
@@ -2960,13 +2927,11 @@ export default function App() {
                 question about the current song, and a shortcut has to reach it with the panel shut. */}
             <AddToPlaylistHost
                 isDaylight={isDaylight}
-                localPlaylists={localPlaylists}
-                onAddSongsToLocalPlaylist={addPickedSongsToLocalPlaylist}
-                onCreateLocalPlaylistWithSongs={createLocalPlaylistWithSongs}
                 onAddSongsToOnlinePlaylist={addPickedSongsToOnlinePlaylist}
                 onCreateOnlinePlaylistWithSongs={createOnlinePlaylistWithSongs}
                 onAddSongsToNavidromePlaylist={addPickedSongsToNavidromePlaylist}
                 onCreateNavidromePlaylistWithSongs={createNavidromePlaylistWithSongs}
+                isFoliaSongLiked={isFoliaSongLiked}
             />
 
             {/* 速记簿：左缘的把手与滑出的抽屉，非模态，三个视图里都在；播放页隐藏 UI 时把手跟着藏起来。 */}
@@ -2976,6 +2941,9 @@ export default function App() {
                 queue={scratchpadQueue}
                 isHandleHidden={currentView === 'player' && isPlayerChromeHidden}
             />
+
+            {/* 胶囊槽位「记下这个时刻」弹出的小框：全局一份，钉在点下的那个按钮上方。 */}
+            <SongNotePinHost />
 
             <CommandPalette
                 activeIndex={commandPalette.activeIndex}
@@ -3010,20 +2978,14 @@ export default function App() {
             {/* 登录窗口挂在最外层：每个资料库界面（网格、Bravais、文本）都用 openLoginWindow 打开同一个窗口。 */}
             <LoginHost account={accountController} />
             {signOutDialog}
-            {/* 首次启动的免费软件声明：排在所有启动弹窗最前面，每个安装只弹一次。 */}
-            <FreeSoftwareNoticeModal
-                isOpen={startupExperience.isFreeSoftwareNoticeOpen}
-                isDaylight={isDaylight}
-                onClose={startupExperience.closeFreeSoftwareNotice}
-            />
             <ReleaseNotesDialog
                 isOpen={startupExperience.isReleaseNotesOpen}
                 isDaylight={isDaylight}
                 onClose={startupExperience.closeReleaseNotes}
             />
-            <CanxuebanNotice />
             <UserGuideModal theme={theme} />
             <PlaybackEntryViewPrompt theme={theme} />
+            <LocalFolderAccessPrompt theme={theme} />
             {/* With 自动 AI 分词 on, segments a song that has no saved split by itself (issue #960). */}
             <AutoLyricSegmentationHost visualizerMode={visualizerMode} isLyricsLoading={isLyricsLoading} save={lyricSegmentationActions.save} />
             <TrackEndCountdownHost enabled={stageTrackPillOnScreen && nextUpTrack !== null} duration={displayDuration} />

@@ -3,20 +3,17 @@ import { USER_GUIDE_AUTO_OPEN_VERSION } from '../components/modal/userGuideConte
 import { skipsStartupExperience } from '../dev/devLaunchFlags';
 import { hasOnboardingLibrarySuiteChoice } from '../library/app/librarySuiteChoice';
 import { requestPlaybackEntryViewPrompt, usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
+import { loadSourcesOnboarding, useSourcesOnboardingStore } from '../components/modal/playback-entry-view/sourcesOnboarding';
 import { useSettingsModalStore } from '../stores/useSettingsModalStore';
-import { getStoredString, setStoredString } from '../stores/storagePrimitives';
+import { loadLocalFolderAccessCheck, openLocalFolderAccessPrompt, useLocalFolderAccessStore } from '../components/local-folder-access/localFolderAccessCheck';
 
 // src/hooks/useStartupExperienceGate.ts
 
 const LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY = 'folia_last_seen_guide_version';
-const FREE_SOFTWARE_NOTICE_SEEN_STORAGE_KEY = 'folia_free_software_notice_seen';
 
-export type StartupExperienceStep = 'free-software-notice' | 'release-notes' | 'playback-entry-view' | 'ponder' | null;
+export type StartupExperienceStep = 'release-notes' | 'playback-entry-view' | 'ponder' | 'local-folder-access' | null;
 
 type StartupExperienceState = {
-    /** 免费软件声明还没看过。按安装计，不看版本。 */
-    needsFreeSoftwareNotice: boolean;
-    isFreeSoftwareNoticeOpen: boolean;
     isCurrentRelease: boolean;
     /** Ponder onboarding was completed in some version (it is shown once per install). */
     hasSeenPonder: boolean;
@@ -33,14 +30,23 @@ type StartupExperienceState = {
      * else here it is not gated by the release: everyone is asked once (2026-10-10), whatever version they are on.
      */
     needsLibrarySuitePrompt: boolean;
+    /**
+     * The sources page is still owed (Folium 2.0 plan §5.3): the main process gave this fresh profile 'pending' and
+     * it has not been answered. Like the library-interface page it is not gated by the release.
+     */
+    needsSourcesPrompt: boolean;
     isPlaybackEntryViewPromptOpen: boolean;
     isPonderOnboardingOpen: boolean;
+    /**
+     * Imported folders can no longer be reached and the one-time page asking for them again is still owed
+     * (localFolderAccessCheck.ts). Not gated by the release: it is the last step whenever it is owed.
+     */
+    needsLocalFolderAccessPrompt: boolean;
+    isLocalFolderAccessPromptOpen: boolean;
 };
 
 /** Chooses the next blocking surface while ensuring that two startup dialogs never overlap. */
 export const resolveStartupExperienceStep = ({
-    needsFreeSoftwareNotice,
-    isFreeSoftwareNoticeOpen,
     isCurrentRelease,
     hasSeenPonder,
     hasFinishedThisRelease,
@@ -48,17 +54,14 @@ export const resolveStartupExperienceStep = ({
     isReleaseNotesOpen,
     hasChosenPlaybackEntryView,
     needsLibrarySuitePrompt,
+    needsSourcesPrompt,
     isPlaybackEntryViewPromptOpen,
     isPonderOnboardingOpen,
+    needsLocalFolderAccessPrompt,
+    isLocalFolderAccessPromptOpen,
 }: StartupExperienceState): StartupExperienceStep => {
-    if (isFreeSoftwareNoticeOpen || isReleaseNotesOpen || isPlaybackEntryViewPromptOpen || isPonderOnboardingOpen) {
+    if (isReleaseNotesOpen || isPlaybackEntryViewPromptOpen || isPonderOnboardingOpen || isLocalFolderAccessPromptOpen) {
         return null;
-    }
-    // 声明排在最前面，而且不受版本门控：它回答的是「这是什么」，不是「这次更新了什么」，
-    // 每个安装只看一次。放在这里而不是外面单独渲染，是为了让它和其它启动弹窗共用同一个
-    // 「同时只开一个」的约束。
-    if (needsFreeSoftwareNotice) {
-        return 'free-software-notice';
     }
     // The release sequence (notes, the playback choice, the Ponder gate) only runs on the release that auto-opens
     // it, and not again once finished. Release notes are per version; the playback choice and the Ponder gate are
@@ -67,29 +70,26 @@ export const resolveStartupExperienceStep = ({
     if (releaseDue && !hasSeenReleaseNotes) {
         return 'release-notes';
     }
-    // The library-interface page is owed once to every install, outside the release gate.
-    if ((releaseDue && !hasChosenPlaybackEntryView) || needsLibrarySuitePrompt) {
+    // The library-interface page is owed once to every install, the sources page once to a fresh profile, both
+    // outside the release gate.
+    if ((releaseDue && !hasChosenPlaybackEntryView) || needsLibrarySuitePrompt || needsSourcesPrompt) {
         return 'playback-entry-view';
     }
-    return releaseDue && !hasSeenPonder ? 'ponder' : null;
+    if (releaseDue && !hasSeenPonder) return 'ponder';
+    return needsLocalFolderAccessPrompt ? 'local-folder-access' : null;
 };
 
 const readLastSeenReleaseNotesVersion = (): string | null => (
     typeof window === 'undefined'
         ? null
-        : getStoredString(LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY, '')
+        : localStorage.getItem(LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY)
 );
-
-const readHasSeenFreeSoftwareNotice = (): boolean => (
-    typeof window !== 'undefined' && getStoredString(FREE_SOFTWARE_NOTICE_SEEN_STORAGE_KEY, '') === '1'
-);
-
-
 
 /**
- * Runs the first-launch sequence: release notes, the two-page choice prompt (library interface, then
- * playback destination), then the Ponder shortcut gate. The prompt is gated by the playback choice alone,
- * so installs that answered the older single-page prompt are not asked again.
+ * Runs the first-launch sequence: release notes, the choice prompt (the sources a fresh profile uses, library
+ * interface, then playback destination), then the Ponder shortcut gate, and last the one-time page asking again for
+ * imported folders that can no longer be reached. The prompt is gated by the playback
+ * choice alone, so installs that answered the older single-page prompt are not asked again.
  */
 export const useStartupExperienceGate = () => {
     const lastSeenPonderVersion = useSettingsModalStore(state => state.lastSeenGuideVersion);
@@ -99,16 +99,16 @@ export const useStartupExperienceGate = () => {
     const hasSeenLibrarySuitePrompt = usePlaybackEntryViewStore(state => state.hasSeenLibrarySuitePrompt);
     const needsLibrarySuitePrompt = hasOnboardingLibrarySuiteChoice() && !hasSeenLibrarySuitePrompt;
     const isPlaybackEntryViewPromptOpen = usePlaybackEntryViewStore(state => state.isPlaybackEntryViewPromptOpen);
+    const sourcesOnboardingStatus = useSourcesOnboardingStore(state => state.status);
+    const needsSourcesPrompt = sourcesOnboardingStatus === 'owed';
+    const needsLocalFolderAccessPrompt = useLocalFolderAccessStore(state => state.status === 'owed');
+    const isLocalFolderAccessPromptOpen = useLocalFolderAccessStore(state => state.isOpen);
     const [lastSeenReleaseNotesVersion, setLastSeenReleaseNotesVersion] = useState(readLastSeenReleaseNotesVersion);
     const [isReleaseNotesOpen, setIsReleaseNotesOpen] = useState(false);
-    const [hasSeenFreeSoftwareNotice, setHasSeenFreeSoftwareNotice] = useState(readHasSeenFreeSoftwareNotice);
-    const [isFreeSoftwareNoticeOpen, setIsFreeSoftwareNoticeOpen] = useState(false);
     const appVersion = typeof __APP_VERSION__ === 'undefined' ? null : __APP_VERSION__;
 
     // Dev shortcut (devLaunchFlags.ts): nothing opens and nothing is marked seen, so turning it off brings the sequence back.
     const nextStep = skipsStartupExperience ? null : resolveStartupExperienceStep({
-        needsFreeSoftwareNotice: !hasSeenFreeSoftwareNotice,
-        isFreeSoftwareNoticeOpen,
         isCurrentRelease: Boolean(appVersion && USER_GUIDE_AUTO_OPEN_VERSION === appVersion),
         hasSeenPonder: lastSeenPonderVersion !== null,
         hasFinishedThisRelease: Boolean(appVersion && lastSeenPonderVersion === appVersion),
@@ -116,46 +116,47 @@ export const useStartupExperienceGate = () => {
         isReleaseNotesOpen,
         hasChosenPlaybackEntryView,
         needsLibrarySuitePrompt,
+        needsSourcesPrompt,
         isPlaybackEntryViewPromptOpen,
         isPonderOnboardingOpen,
+        needsLocalFolderAccessPrompt,
+        isLocalFolderAccessPromptOpen,
     });
 
+    // Whether a fresh profile owes the sources page, asked of the main process once (the web build: never). Not
+    // asked under the dev shortcut: nothing opens and nothing is recorded, so a fresh profile runs no source until
+    // one is switched in "Settings → Sources" (which counts as the answer).
     useEffect(() => {
-        if (nextStep === 'free-software-notice') {
-            setIsFreeSoftwareNoticeOpen(true);
-        } else if (nextStep === 'release-notes') {
+        if (!skipsStartupExperience) {
+            void loadSourcesOnboarding();
+            void loadLocalFolderAccessCheck();
+        }
+    }, []);
+
+    useEffect(() => {
+        if (nextStep === 'release-notes') {
             setIsReleaseNotesOpen(true);
         } else if (nextStep === 'playback-entry-view') {
-            requestPlaybackEntryViewPrompt({ withLibrarySuite: hasOnboardingLibrarySuiteChoice() });
+            // The prompt's pages are fixed when it opens: it waits for the main process's word on the sources page.
+            if (sourcesOnboardingStatus === 'unknown') return;
+            requestPlaybackEntryViewPrompt({
+                withSources: sourcesOnboardingStatus === 'owed',
+                withLibrarySuite: hasOnboardingLibrarySuiteChoice(),
+            });
         } else if (nextStep === 'ponder') {
             setIsPonderOnboardingOpen(true);
+        } else if (nextStep === 'local-folder-access') {
+            openLocalFolderAccessPrompt();
         }
-    }, [nextStep, setIsPonderOnboardingOpen]);
+    }, [nextStep, sourcesOnboardingStatus, setIsPonderOnboardingOpen]);
 
     const closeReleaseNotes = useCallback(() => {
         if (appVersion) {
-            setStoredString(LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY, appVersion);
+            localStorage.setItem(LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY, appVersion);
             setLastSeenReleaseNotesVersion(appVersion);
         }
         setIsReleaseNotesOpen(false);
     }, [appVersion]);
 
-    // 关掉就记下看过。它不是「同意才能用」，所以关闭路径（右上角 X、点遮罩）也走这里 ——
-    // 不记的话每次冷启动都会再弹一次。
-    const closeFreeSoftwareNotice = useCallback(() => {
-        try {
-            setStoredString(FREE_SOFTWARE_NOTICE_SEEN_STORAGE_KEY, '1');
-        } catch (error) {
-            console.warn('[startup] Failed to persist the free-software notice flag:', error);
-        }
-        setHasSeenFreeSoftwareNotice(true);
-        setIsFreeSoftwareNoticeOpen(false);
-    }, []);
-
-    return {
-        isFreeSoftwareNoticeOpen,
-        closeFreeSoftwareNotice,
-        isReleaseNotesOpen,
-        closeReleaseNotes,
-    };
+    return { isReleaseNotesOpen, closeReleaseNotes };
 };

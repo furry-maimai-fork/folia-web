@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compressConfig } from '@/utils/appearanceCodec';
-import { buildObsAppearanceFromShortcode, parseObsWebParams } from '@/utils/obsWebAppearance';
+import { buildObsAppearanceFromShortcode, parseObsAiParams, parseObsWebParams } from '@/utils/obsWebAppearance';
 import { buildObsSourceUrl, extractCfgFromInput } from '@/utils/obsUrl';
 
 // test/unit/obs/obsWebAppearance.test.ts
@@ -190,6 +190,7 @@ describe('buildObsAppearanceFromShortcode', () => {
 });
 
 describe('parseObsWebParams', () => {
+    // Links copied before cfg moved to the fragment carry it in the query string.
     it('reads host/cfg/daylight/transparent/visualizer with OBS defaults', () => {
         const p = parseObsWebParams('?host=localhost%3A9863&cfg=folia-theme%3A%2F%2Fabc&daylight=1&visualizer=cadenza');
         expect(p.host).toBe('localhost:9863');
@@ -223,10 +224,58 @@ describe('parseObsWebParams', () => {
         expect(parseObsWebParams('').themeMode).toBeNull();
         expect(parseObsWebParams('?obsTheme=nonsense').themeMode).toBeNull();
     });
+
+    it('reads cfg from the fragment, the rest from the query string', () => {
+        const p = parseObsWebParams('?obs=1&host=localhost%3A9863&daylight=1', '#cfg=folia-theme%3A%2F%2Fabc');
+        expect(p.cfg).toBe('folia-theme://abc');
+        expect(p.host).toBe('localhost:9863');
+        expect(p.isDaylight).toBe(true);
+    });
+
+    it('prefers the fragment cfg over a query cfg', () => {
+        expect(parseObsWebParams('?cfg=old', '#cfg=new').cfg).toBe('new');
+    });
+
+    it('ignores a fragment without cfg', () => {
+        expect(parseObsWebParams('?cfg=folia-theme%3A%2F%2Fabc', '#home').cfg).toBe('folia-theme://abc');
+        expect(parseObsWebParams('?obs=1', '#home').cfg).toBeNull();
+        expect(parseObsWebParams('?obs=1', '').cfg).toBeNull();
+    });
+
+    it('reads no field other than cfg from the fragment', () => {
+        const p = parseObsWebParams('?obs=1', '#host=evil%3A1&daylight=1&transparent=1&obsTheme=ai&lang=en');
+        expect(p.host).toBe('');
+        expect(p.isDaylight).toBe(false);
+        expect(p.transparent).toBe(false);
+        expect(p.themeMode).toBeNull();
+        expect(p.language).toBeNull();
+    });
+});
+
+describe('parseObsAiParams', () => {
+    it('returns the connection only under obsTheme=ai', () => {
+        expect(parseObsAiParams('?obsTheme=ai')).toEqual({ provider: 'gemini' });
+        expect(parseObsAiParams('?obsTheme=builtin')).toBeNull();
+        expect(parseObsAiParams('?obsTheme=static')).toBeNull();
+        expect(parseObsAiParams('')).toBeNull();
+    });
+
+    // The overlay is keyless: the provider is fixed at build time (VITE_AI_PROVIDER) and no AI secret
+    // is read from the URL, so stray ai* params (including the old aiFollow gate) are ignored.
+    it('ignores ai* params carried in the URL', () => {
+        expect(parseObsAiParams('?obsTheme=ai&aiKey=k&aiProvider=openai&aiUrl=https%3A%2F%2Fx.test&aiModel=m'))
+            .toEqual({ provider: 'gemini' });
+        expect(parseObsAiParams('?aiFollow=1&aiKey=k')).toBeNull();
+    });
 });
 
 describe('extractCfgFromInput', () => {
-    it('pulls cfg out of a full OBS URL', () => {
+    it('pulls cfg out of the fragment of a full OBS URL', () => {
+        const url = 'https://example.test/?obs=1&obsSource=now-playing&host=localhost%3A9863#cfg=folia-theme%3A%2F%2Fabc123';
+        expect(extractCfgFromInput(url)).toBe('folia-theme://abc123');
+    });
+
+    it('pulls cfg out of the query string of an older OBS URL', () => {
         const url = 'https://example.test/?obs=1&obsSource=now-playing&host=localhost%3A9863&cfg=folia-theme%3A%2F%2Fabc123';
         expect(extractCfgFromInput(url)).toBe('folia-theme://abc123');
     });
@@ -238,33 +287,50 @@ describe('extractCfgFromInput', () => {
 });
 
 describe('buildObsSourceUrl', () => {
-    it('bakes source + host + cfg into the query', () => {
-        const url = buildObsSourceUrl('now-playing', 'folia-theme://abc', 'localhost:9863');
-        expect(url).toContain('obs=1');
-        expect(url).toContain('obsSource=now-playing');
-        expect(url).toContain('host=localhost%3A9863');
-        expect(url).toContain('cfg=folia-theme');
+    // Unit tests run without a window, so the builder emits a path-relative URL; resolve it on a base.
+    const parse = (url: string) => new URL(url, 'https://x.test');
+
+    // cfg rides in the fragment: the browser never sends it, so a host that caps the request URL
+    // (e.g. Azure Front Door at an 8192-byte query string) still serves an ~11 KB default cfg link.
+    it('puts cfg in the fragment and the technical params in the query string', () => {
+        const url = parse(buildObsSourceUrl('now-playing', 'folia-theme://abc', 'localhost:9863'));
+        expect(url.searchParams.get('obs')).toBe('1');
+        expect(url.searchParams.get('obsSource')).toBe('now-playing');
+        expect(url.searchParams.get('host')).toBe('localhost:9863');
+        expect(url.searchParams.has('cfg')).toBe(false);
+        expect(url.hash).toBe('#cfg=folia-theme%3A%2F%2Fabc');
         // round-trip：从组装的 URL 再剥回 cfg。
-        expect(extractCfgFromInput(url.startsWith('http') ? url : `https://x.test${url}`)).toBe('folia-theme://abc');
+        expect(extractCfgFromInput(url.href)).toBe('folia-theme://abc');
     });
 
-    it('carries extra params (daylight/transparent) ahead of the terminal cfg', () => {
-        const url = buildObsSourceUrl('now-playing', 'folia-theme://abc', '', { daylight: '1', transparent: '0' });
-        expect(url).toContain('daylight=1');
-        expect(url).toContain('transparent=0');
-        // cfg stays last so trailing technical params never wrap the copied link.
-        expect(url.indexOf('cfg=')).toBeGreaterThan(url.indexOf('transparent=0'));
+    it('carries extra params (daylight/transparent) in the query string', () => {
+        const url = parse(buildObsSourceUrl('now-playing', 'folia-theme://abc', '', { daylight: '1', transparent: '0' }));
+        expect(url.searchParams.get('daylight')).toBe('1');
+        expect(url.searchParams.get('transparent')).toBe('0');
+        expect(url.hash).toBe('#cfg=folia-theme%3A%2F%2Fabc');
     });
 
-    it('keeps the long cfg blob last, after source-specific extra params', () => {
-        const url = buildObsSourceUrl('playercap', 'folia-theme://abc', 'lan:8765', { nxpcPlayer: 'cloudmusicv3', nxpcBasis: 'timestamp' });
-        // cfg always comes last; technical params (host/nxpcPlayer/nxpcBasis) go up front for readability.
-        expect(url.indexOf('cfg=')).toBeGreaterThan(url.indexOf('nxpcPlayer='));
-        expect(url.indexOf('cfg=')).toBeGreaterThan(url.indexOf('nxpcBasis='));
-        expect(url.indexOf('cfg=')).toBeGreaterThan(url.indexOf('host='));
-        // cfg is the final segment: no &param follows it (guaranteed structurally, not by convention).
-        expect(url.slice(url.indexOf('cfg=')).includes('&')).toBe(false);
-        // order-independent parsing can still unwrap cfg.
-        expect(extractCfgFromInput(`https://x.test${url}`)).toBe('folia-theme://abc');
+    it('keeps source-specific extra params in the query string, out of the cfg fragment', () => {
+        const url = parse(buildObsSourceUrl('playercap', 'folia-theme://abc', 'lan:8765', { nxpcPlayer: 'cloudmusicv3', nxpcBasis: 'timestamp' }));
+        expect(url.searchParams.get('nxpcPlayer')).toBe('cloudmusicv3');
+        expect(url.searchParams.get('nxpcBasis')).toBe('timestamp');
+        expect(url.searchParams.get('host')).toBe('lan:8765');
+        expect(url.searchParams.has('cfg')).toBe(false);
+        // the fragment holds cfg alone.
+        expect([...new URLSearchParams(url.hash.slice(1)).keys()]).toEqual(['cfg']);
+    });
+
+    it('adds no fragment without a cfg', () => {
+        const url = buildObsSourceUrl('now-playing', '', '');
+        expect(url).not.toContain('#');
+        expect(parse(url).searchParams.has('cfg')).toBe(false);
+    });
+
+    // A base64 payload carries '+', '/' and '='; each must survive the fragment encoding unchanged.
+    it('round-trips a base64 cfg through the fragment', () => {
+        const cfg = 'folia-theme://eyJ2+bW9k/ZSI6=Im1vbmV0In0==';
+        const url = parse(buildObsSourceUrl('playercap', cfg, 'localhost:8765', { obsTheme: 'static' }));
+        expect(parseObsWebParams(url.search, url.hash).cfg).toBe(cfg);
+        expect(extractCfgFromInput(url.href)).toBe(cfg);
     });
 });

@@ -155,29 +155,6 @@ export const formatLoginSelfCheck = (selfCheck: LoginReportSelfCheck | null): st
     return [...lines, ...result.hosts.flatMap(formatSelfCheckHost)];
 };
 
-/**
- * 原始 UA 串又长又难读（Edge 的还带着一串 Chrome 兼容标记）：诊断里给一行
- * 「系统 · 浏览器」的摘要，够定位问题就行；原始串放下一行备查。
- */
-const summarizeUserAgent = (userAgent: string): string => {
-    if (!userAgent) return 'unknown';
-    const browserPatterns = [/Edg\/(\d+)/, /OPR\/(\d+)/, /Chrome\/(\d+)/, /Firefox\/(\d+)/, /Safari\/(\d+)/];
-    const browser = browserPatterns.map((re) => re.exec(userAgent)?.[0]).find(Boolean);
-    const macVersion = /Mac OS X ([0-9_]+)/.exec(userAgent)?.[1]?.replace(/_/g, '.');
-    const androidVersion = /Android ([0-9.]+)/.exec(userAgent)?.[1];
-    const osPatterns: Array<[RegExp, string]> = [
-        [/Windows NT 10\.0/, 'Windows 10/11'],
-        [/Windows/, 'Windows'],
-        [/(iPhone|iPad)/, 'iOS'],
-        [/Linux/, 'Linux'],
-    ];
-    const os = osPatterns.find(([re]) => re.test(userAgent))?.[1]
-        ?? (macVersion ? `macOS ${macVersion}` : undefined)
-        ?? (androidVersion ? `Android ${androidVersion}` : undefined)
-        ?? 'unknown OS';
-    return `${os} · ${browser ?? 'unknown browser'}`;
-};
-
 // 把一次扫码会话排成可以直接贴进 GitHub issue 的 Markdown 文本。
 export const formatLoginDiagnosticReport = ({
     generatedAt,
@@ -216,7 +193,7 @@ export const formatLoginDiagnosticReport = ({
     `app: ${appVersion ?? 'unknown'}`,
     ...(build ? [`build: ${build}`] : []),
     ...(origin ? [`origin: ${origin}`] : []),
-    `user agent: ${summarizeUserAgent(userAgent)}${userAgent ? ` (${userAgent})` : ''}`,
+    `user agent: ${userAgent || 'unknown'}`,
     `provider: ${providerId}${methodId ? ` (method ${methodId})` : ''}`,
     `failure: ${failure ?? 'none'}`,
     ...(loginFailure ? formatLoginFailure(loginFailure) : []),
@@ -229,7 +206,7 @@ export const formatLoginDiagnosticReport = ({
     '```',
 ].join('\n');
 
-const FOLIA_NEW_ISSUE_URL = 'https://github.com/folia-ce/folia-web/issues/new';
+const FOLIA_NEW_ISSUE_URL = 'https://github.com/chthollyphile/folia-major/issues/new';
 // GitHub 对过长的 new-issue 链接会直接报错；超过这个长度就不把报告塞进链接，改让用户粘贴剪贴板里的内容。
 const MAX_ISSUE_URL_LENGTH = 7000;
 

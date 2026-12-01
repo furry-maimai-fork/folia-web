@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProviderAccountController, LOGIN_CHECK_LIMIT_MS, SETUP_POLL_MS } from '@/library/core/account/providerAccountController.service';
+import { PROVIDER_LOGIN_POLL_INTERVAL_MS } from '@/library/core/account/providerLoginSession.service';
 import type {
     LibraryAccountAuthPort,
     LibraryAccountClock,
@@ -19,6 +20,7 @@ import type { LoginLocalService, LoginLocalServiceStatus, LoginMethod, LoginStat
 // 这个平台的歌移出播放器）、当前平台回落写回、快照身份稳定、dispose。原来 providerSwitchTransaction.test.ts 的切换 / 登录事务逐条
 // 在这里（标注 [txn]）。端口全是假的；时钟是手动推进的假时钟。
 
+const POLL = PROVIDER_LOGIN_POLL_INTERVAL_MS;
 
 /** 手动时钟：advance 按到期顺序逐个触发计时器，每次触发前后把微任务排空（让 await 链走完）。 */
 const createManualClock = (start = 1_700_000_000_000) => {
@@ -35,13 +37,6 @@ const createManualClock = (start = 1_700_000_000_000) => {
         },
         clearTimeout: handle => { timers.delete(handle as number); },
     };
-    /**
-     * 下一个计时器还有多久到点：测试按被测代码的真实排期推进，不抄实现里的间隔常量。
-     */
-    const nextTimerDelay = (): number => {
-        const due = [...timers.values()].map(timer => timer.at - now).sort((a, b) => a - b);
-        return due.length > 0 ? due[0] : 0;
-    };
     const advance = async (ms: number) => {
         const target = now + ms;
         for (; ;) {
@@ -57,7 +52,7 @@ const createManualClock = (start = 1_700_000_000_000) => {
         now = target;
         await flush();
     };
-    return { clock, advance, flush, nextTimerDelay, pendingTimers: () => timers.size };
+    return { clock, advance, flush, pendingTimers: () => timers.size };
 };
 
 const deferred = <T,>() => {
@@ -102,19 +97,6 @@ type Op = [string, ...unknown[]];
 
 let ops: Op[];
 let manual: ReturnType<typeof createManualClock>;
-
-/**
- * 推进到下一次轮询实际排上的时刻（可推进 times 次）。
- * 轮询间隔自本批次起是退避序列（2.0/2.5/3.2/4.1/5.3s，±15%），不再是固定的 2000ms；
- * 旧期望基于固定 2000ms，故推进方式改为按被测代码真实排期，断言本身不变。
- */
-const advanceToNextPoll = async (times = 1): Promise<void> => {
-    for (let i = 0; i < times; i += 1) {
-        await manual.flush();
-        const delay = manual.nextTimerDelay();
-        await manual.advance(delay > 0 ? delay : 1);
-    }
-};
 let log: ReturnType<typeof vi.fn<LibraryAccountLogger>>;
 
 /** 账户端口：每次 listProviders 都新建摘要对象（omni.getProviderSummaries 就是这样），用来验证快照身份的对齐。 */
@@ -127,6 +109,7 @@ const createAccounts = (stored: OnlineProviderId = 'alpha', extra: ProviderAccou
         listProviders: () => providers.map(provider => ({ ...provider, availability: { ...provider.availability } })),
         getProviderLabel: providerId => providers.find(p => p.providerId === providerId)?.shortName ?? providerId,
         getStoredActiveProviderId: () => storedId,
+        getChosenProviderId: () => storedId,
         setActiveProviderId: providerId => {
             storedId = providerId;
             ops.push(['set-active', providerId]);
@@ -148,6 +131,10 @@ const createAccounts = (stored: OnlineProviderId = 'alpha', extra: ProviderAccou
         },
         remove: (providerId: OnlineProviderId) => {
             providers = providers.filter(p => p.providerId !== providerId);
+            notify();
+        },
+        add: (provider: ProviderAccountSummary) => {
+            providers = [...providers, provider];
             notify();
         },
         stored: () => storedId,
@@ -198,8 +185,7 @@ const createController = (): LibraryAccountController => createProviderAccountCo
 /** 让当前会话的下一次轮询报 confirmed，并推进到那次轮询（以及确认后的收尾）走完。 */
 const confirmNextPoll = async () => {
     auth.checkLogin.mockResolvedValueOnce({ state: 'confirmed' } satisfies LoginState);
-    // 原为 advance(POLL)：旧期望基于固定 2000ms，改为推进到被测代码实际排的下一次轮询。
-    await advanceToNextPoll();
+    await manual.advance(POLL);
 };
 
 beforeEach(() => {
@@ -428,7 +414,7 @@ describe('providerAccountController · the sign-in', () => {
 
         await controller.selectLoginMethod('wechat');
         auth.checkLogin.mockResolvedValueOnce({ state: 'expired' } satisfies LoginState);
-        await advanceToNextPoll(); // 原为 advance(POLL)：旧期望基于固定 2000ms
+        await manual.advance(POLL);
         expect(controller.getSnapshot().login).toMatchObject({ phase: 'expired', selectedMethodId: 'wechat' });
         await controller.retryLogin();
         await manual.flush();
@@ -439,7 +425,7 @@ describe('providerAccountController · the sign-in', () => {
         auth.checkLogin.mockResolvedValueOnce({ state: 'error', failure: { case: 'retry-later', retryAfterMs: 30_000 } } satisfies LoginState);
         const controller = createController();
         await controller.startLogin('gamma');
-        await advanceToNextPoll(); // 原为 advance(POLL)：旧期望基于固定 2000ms
+        await manual.advance(POLL);
         expect(controller.getSnapshot().login?.failure).toMatchObject({ case: { id: 'retry-later', action: 'wait-then-retry' } });
         await expect(controller.retryLogin()).resolves.toEqual({ status: 'rejected', reason: 'cooling-down' });
         await manual.advance(30_000);
@@ -477,17 +463,13 @@ describe('providerAccountController · the sign-in', () => {
         expect(auth.dropRequestLimits).toHaveBeenCalled();
     });
 
-    // 契约变更（task-8 批次1）：关窗不再发 keyed 取消——每次取消都在白烧一次二维码生成，
-    // 而服务端本就会让未扫过的旧码被下一次登录接管（deploy/docker/README.md:106）。取消只留给显式退出登录。
-    // 原断言为 toEqual([['cancel','gamma','key-1']])，改为空数组是设计变更，不是回归。
-    it('closes the sign-in: keeps the QR for the next sign-in to take over, clears the snapshot and voids a pending method discovery', async () => {
+    it('closes the sign-in: cancels the session, clears the snapshot and voids a pending method discovery', async () => {
         const controller = createController();
         await controller.startLogin('gamma');
         await manual.flush();
         expect(controller.closeLogin()).toMatchObject({ status: 'closed' });
         expect(controller.getSnapshot().login).toBeNull();
-        // 关窗不再取消：旧码留给下一次登录接管（原断言为 [['cancel','gamma','key-1']]）。
-        expect(opsOf('cancel')).toEqual([]);
+        expect(opsOf('cancel')).toEqual([['cancel', 'gamma', 'key-1']]);
 
         const methods = deferred<LoginMethod[]>();
         auth.resolveLoginMethods.mockReturnValueOnce(methods.promise);
@@ -718,21 +700,61 @@ describe('providerAccountController · syncing an account', () => {
 // ─── 当前平台与快照 ─────────────────────────────────────────────────────
 
 describe('providerAccountController · active provider and snapshot', () => {
-    it('falls back to the default provider when the stored one is unavailable and writes it back without asking', async () => {
+    // Folium 2.0 方案 §7 第一行：存的平台不在时只在内存里回落到列表的第一个，不写回；它回来后自动又是当前平台。
+    it('falls back in memory to the first listed provider when the stored one is missing, writing nothing', async () => {
         accounts = createAccounts('vanished');
         const controller = createController();
         expect(controller.getSnapshot().activeProviderId).toBe('netease');
         await manual.flush();
-        expect(accounts.stored()).toBe('netease');
+        await Promise.resolve();
+        expect(accounts.stored()).toBe('vanished');
+        expect(ops.filter(([op]) => op === 'set-active')).toEqual([]);
         expect(cleanup).not.toHaveBeenCalled();
+
+        accounts.add(summary('vanished', { status: 'authenticated' }));
+        expect(controller.getSnapshot().activeProviderId).toBe('vanished');
     });
 
-    it('falls back when the active provider disappears at runtime, keeping the other accounts', async () => {
+    it('falls back when the active provider disappears at runtime and takes it back when it returns, keeping the other accounts', async () => {
         const controller = createController();
         accounts.remove('alpha');
         expect(controller.getSnapshot().activeProviderId).toBe('netease');
-        expect(accounts.stored()).toBe('netease');
+        expect(accounts.stored()).toBe('alpha');
         expect(controller.getSnapshot().providers.find(p => p.providerId === 'beta')?.status).toBe('authenticated');
+
+        accounts.add(summary('alpha', { status: 'authenticated' }));
+        expect(controller.getSnapshot().activeProviderId).toBe('alpha');
+        expect(ops.filter(([op]) => op === 'set-active')).toEqual([]);
+    });
+
+    // 审查第 4 条：回落期间明确选回此刻生效的平台，要把这个选择存下来。
+    it('stores an explicit choice of the provider in effect while the stored one is missing, so that it stands when the stored one returns', async () => {
+        accounts = createAccounts('vanished');
+        const controller = createController();
+        expect(controller.getSnapshot().activeProviderId).toBe('netease');
+
+        await expect(controller.requestSwitch('netease')).resolves.toMatchObject({ status: 'switched', providerId: 'netease', changed: false });
+        expect(accounts.stored()).toBe('netease');
+        expect(cleanup).not.toHaveBeenCalled();
+
+        accounts.add(summary('vanished', { status: 'authenticated' }));
+        expect(controller.getSnapshot().activeProviderId).toBe('netease');
+    });
+
+    it('stores nothing when the provider asked for is already the chosen one in effect', async () => {
+        const controller = createController();
+        await controller.requestSwitch('alpha');
+        expect(ops.filter(([op]) => op === 'set-active')).toEqual([]);
+    });
+
+    it('keeps the stored provider with no provider listed at all (zero sources), without throwing', async () => {
+        accounts = createAccounts('alpha');
+        const controller = createController();
+        for (const provider of initialProviders()) accounts.remove(provider.providerId);
+        expect(controller.getSnapshot().providers).toEqual([]);
+        expect(controller.getSnapshot().activeProviderId).toBe('alpha');
+        await expect(controller.startLogin('alpha')).resolves.toMatchObject({ status: 'unavailable' });
+        expect(accounts.stored()).toBe('alpha');
     });
 
     it('keeps the snapshot and its parts identical while nothing changed', async () => {
@@ -745,7 +767,7 @@ describe('providerAccountController · active provider and snapshot', () => {
 
         // 账户端口通知但内容没变（omni 每次都新建摘要对象）；轮询照旧回 waiting。
         accounts.notify();
-        await advanceToNextPoll(); // 原为 advance(POLL)：旧期望基于固定 2000ms
+        await manual.advance(POLL);
 
         expect(controller.getSnapshot()).toBe(before);
         expect(listener).not.toHaveBeenCalled();

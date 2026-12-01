@@ -25,6 +25,18 @@ export const setStoredString = (key: string, value: string) => {
     }
 };
 
+/** The stored string, or null where there is none (or the storage cannot be read). */
+export const readStoredString = (key: string): string | null => {
+    if (typeof window === 'undefined') {
+        return null;
+    }
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
+
 export const getStoredString = (key: string, fallback: string) => {
     if (typeof window === 'undefined') {
         return fallback;
@@ -33,41 +45,21 @@ export const getStoredString = (key: string, fallback: string) => {
     return localStorage.getItem(key) || fallback;
 };
 
+/** Every stored key that starts with one of `prefixes` (Folium 2.0: a source's own keys, for its "clear data"). */
+export const listStoredKeysStartingWith = (prefixes: readonly string[]): string[] => {
+    if (typeof window === 'undefined') {
+        return [];
+    }
+    const keys: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key !== null && prefixes.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    }
+    return keys;
+};
+
 export const removeStoredKey = (key: string) => {
     if (typeof window !== 'undefined') {
         localStorage.removeItem(key);
-    }
-};
-
-/**
- * The raw localStorage object, or null when there is none (SSR, tests) or when
- * touching it throws (private mode in some browsers).
- *
- * Some callers need the storage object itself rather than a single value: they
- * enumerate keys (the cross-tab lease in src/library/core/account/loginLeaderLease.ts
- * decides the leader by looking at every candidate key). Those callers cannot
- * go through getStoredString/setStoredString, so the object is handed out here —
- * this module is the one place allowed to name localStorage directly.
- */
-export const browserLocalStorage = (): Storage | null => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-    try {
-        return window.localStorage;
-    } catch {
-        return null;
-    }
-};
-
-/** The raw sessionStorage object, or null when there is none or it throws. */
-export const browserSessionStorage = (): Storage | null => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-    try {
-        return window.sessionStorage;
-    } catch {
-        return null;
     }
 };
