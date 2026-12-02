@@ -25,6 +25,7 @@ import { saveLyricCacheSongMetadata } from './lyricExport/lyricCacheMetadata';
 import { errorFields } from '../utils/errorText';
 import { itemTraits } from './onlineMusic/itemTraits';
 import { demoAudioUrlOf, demoLyricsStateOf, isDemoSong } from '../demo/demoLibrary';
+import { isPublicSong, loadPublicLyricsState, resolvePublicAudioUrl } from '../search/publicSearch';
 
 // How long playback waits for a stored copy's header to give its play length (`wholeCopy`). Past
 // it the copy plays untested: the check must not hold up a song that starts from the cache.
@@ -61,6 +62,18 @@ export async function loadOnlineSongAudioSource(
     if (isDemoSong(song)) {
         const audioSrc = demoAudioUrlOf(song);
         if (audioSrc) return { kind: 'ok', audioSrc };
+    }
+    // Songs found through the public search adapter have no registered provider: resolve their
+    // address directly from the aggregator (Kugou's public instance has none).
+    if (isPublicSong(song)) {
+        const audioSrc = await resolvePublicAudioUrl(song);
+        if (audioSrc) return { kind: 'ok', audioSrc };
+        const failure = onlineFailureOf(
+            { operation: 'audio', providerId: song.publicPlatform },
+            { detail: { case: 'no-audio' } },
+        );
+        logOnlineFailure(failure);
+        return { kind: 'unavailable', failure };
     }
     // The copy in the media cache is taken only where it was fetched at the level the option now
     // means for this song's provider, or at an unknown one. A copy of another level is passed
@@ -213,6 +226,15 @@ export async function loadOnlineSongLyrics(
     // provider is asked, whatever the lyric settings say.
     if (isDemoSong(song)) {
         const state = demoLyricsStateOf(song);
+        onStateChange?.(state);
+        onPureMusicChange?.(false);
+        if (!isCurrent()) return;
+        onLyrics(state?.onlineOverrideLyrics ?? null);
+        onDone();
+        return;
+    }
+    if (isPublicSong(song)) {
+        const state = await loadPublicLyricsState(song);
         onStateChange?.(state);
         onPureMusicChange?.(false);
         if (!isCurrent()) return;

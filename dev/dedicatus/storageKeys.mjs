@@ -132,6 +132,7 @@ export const STORAGE_KEYS = [
     'web:folia_bravais_layout:v1:*',
     'web:folia_bravais_playing_card:v1',
     'web:folia_crossfade_max_sec',
+    'web:folia_demo_home_defaults_v2',
     'web:folia_enable_media_cache',
     'web:folia_enable_transcode_fallback',
     'web:folia_explore_memory',

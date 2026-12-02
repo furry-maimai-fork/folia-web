@@ -1,26 +1,38 @@
-# Folia · 纯静态示例版
+# Folia · 纯静态演示站
 
 [在线体验](https://furry-maimai-fork.github.io/folia-web/) · 上游项目 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）
 
-这是把 Folia v0.8.2 改成的**纯静态演示站**：整个应用就是一批 HTML / JS / CSS / 音频文件，部署在 GitHub Pages 上，不需要服务器、不需要后端、也不需要任何音乐平台的账号。
+这是 Folia v0.8.2 的纯静态改造版：整个应用由 GitHub Pages 直接托管，不需要自己的服务器，也没有登录。
 
-## 和上游的区别
+## 这个版本做了什么
 
-- **没有登录功能**：登录窗口、账号入口、启动时的账号读取与平台登录请求都已移除；构建里也不带网易云 / QQ 音乐 / 酷狗等在线音源。
-- **打开就是电台墙**：启动直接进入播放队列的电台墙形态，不弹版本说明、资料库界面选择或播放落点引导。
-- **内置 4 首歌与逐字歌词**：音频、封面、歌词都在仓库里（`public/demo/` 与 `src/demo/`），由本项目用合成器生成，词曲原创，不涉及第三方版权。歌词是增强 LRC（每个字一个时间戳），播放时会跟着歌词做逐字动画。
-- **纯静态**：没有 `/api` 请求，没有跨域中转，所有资源同源。PWA 在演示站关闭，避免旧 Service Worker 缓存导致发版后看不到新版本。
+- **首页只有「推荐」**：打开就是资料库首页，整页只有一列内置歌曲，不再强制进入电台墙或播放页；墙面形态也回到默认的海报墙（老访客会通过一次性迁移回到默认）。
+- **搜索可用**：搜索框默认搜内置曲库（结果里的「推荐」来源），也可以切到网易云、QQ 音乐、酷狗。三个平台通过第三方公开聚合 API 搜索与取歌词；QQ/网易云能取到播放地址就放，取不到时只显示结果。
+- **没有登录**：登录窗口、账号入口、启动账号读取与平台登录请求都已移除；在线平台只用于匿名搜索，不保存任何账号。
+- **内置歌曲是真实录音**：4 首可自由分发的真实录音（公版 / CC），来源、许可与署名见 [ATTRIBUTION.md](ATTRIBUTION.md)。歌词是真实歌词，按音频对齐成增强 LRC。
+- **纯静态**：没有 `/api` 请求；第三方公开 API 由浏览器直连。PWA 在演示站关闭，避免旧 Service Worker 缓存导致发版后看不到新版本。
 
 其余界面、歌词动画、主题、设置都沿用 Folia 0.8.2。
 
 ## 内置曲目
 
-| 曲目 | 时长 |
-| --- | --- |
-| 星屑来信 | 1:14 |
-| 雨停之前 | 1:21 |
-| 夜航 | 1:08 |
-| 早安，云端 | 1:04 |
+| 曲名 | 艺人 | 专辑 | 时长 |
+| --- | --- | --- | --- |
+| Swansong | Josh Woodward | Breadcrumbs (2009) | 2:01 |
+| She Dreams in Blue | Josh Woodward | Not Quite Connected (2007) | 2:15 |
+| I'm Letting Go | Josh Woodward | The Simple Life (2008) | 2:13 |
+| California Lullabye | Josh Woodward | The Beautiful Machine (2014) | 2:20 |
+
+四首均为 Josh Woodward 官网原始录音，CC BY 4.0；完整署名、原始链接与修改说明见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+
+## 第三方接口说明
+
+平台搜索依赖以下公开服务，均非本项目控制，可能限流、改字段或下线：
+
+- 网易云 / QQ 音乐：`api.vkeys.cn`（搜索、歌词、QQ 取链）、`music-api.gdstudio.xyz`（网易云取链）
+- 酷狗：`api.i-meto.com`（搜索、歌词；公开实例不提供播放地址）
+
+因此酷狗结果目前只能看不能放；QQ 多数歌曲是试听片段；网易云部分歌曲取不到地址。
 
 ## 本地开发与构建
 
@@ -28,12 +40,8 @@
 
 ```bash
 npm ci
-npm run dev        # 本地开发服务器
-```
+npm run dev
 
-构建纯静态产物：
-
-```bash
 # GitHub Pages 项目页（子路径部署）
 FOLIA_BASE_PATH=/folia-web/ FOLIA_PWA=off npx vite build
 # 本地根路径预览
@@ -50,11 +58,11 @@ npx vite build && npx vite preview
 
 ## 目录说明
 
-- `src/demo/`：内置曲目数据、静态资源地址、逐字歌词解析与启动播种（`seed.ts`）。
-- `public/demo/audio/`、`public/demo/covers/`：4 首示例曲目的 MP3 与封面。
-- `src/services/onlineMusic/web/index.ts`：网页版音源列表，这里刻意为空（不加载任何在线平台）。
+- `src/demo/`：内置曲目数据、首页「推荐」视图、启动播种。
+- `src/search/publicSearch.ts`：第三方公开 API 的搜索、歌词与播放地址适配。
+- `public/demo/audio/`、`public/demo/covers/`：内置曲目的音频与封面。
 - `vite.config.ts`：`FOLIA_BASE_PATH`（子路径部署）与 `FOLIA_PWA`（关闭 PWA）两个构建开关。
 
 ## 许可
 
-上游 Folia 以 AGPL-3.0 发布，本仓库沿用同一许可，见 [LICENSE](LICENSE)。内置示例曲目的音频、封面与歌词由本项目生成，随仓库以同一许可提供。
+上游 Folia 以 AGPL-3.0 发布，本仓库沿用同一许可，见 [LICENSE](LICENSE)。内置曲目是真实录音，各自许可见 [ATTRIBUTION.md](ATTRIBUTION.md)。

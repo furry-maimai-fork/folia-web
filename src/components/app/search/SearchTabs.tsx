@@ -21,6 +21,7 @@ export const useSearchSourceLabel = () => {
     return (source: SearchSource) => {
         if (source === 'local') return t('search.sourceLocal');
         if (source === 'navidrome') return t('search.sourceNavidrome');
+        if (source === 'demo') return t('search.sourceDemo');
         return omni.getProviderLabel(source);
     };
 };

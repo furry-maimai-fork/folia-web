@@ -34,6 +34,7 @@ import { noteOnlineRequestCooldown, onlineRequestCooldown } from './onlineMusic/
 import { usePlaybackStore } from '../stores/usePlaybackStore';
 import { getExternalSong, isExternalPlaybackReadyForPrefetch, subscribeExternalPlayback } from './onlineMusic/externalPlayback';
 import { isDemoSong } from '../demo/demoLibrary';
+import { isPublicSong } from '../search/publicSearch';
 
 // Prefetch configuration
 //
@@ -261,7 +262,7 @@ export const resolvePrefetchAudioUrl = async (
     audioQuality: AudioQualityPreference,
     signal: AbortSignal,
 ): Promise<PrefetchedAudioUrl | null> => {
-    if (isDemoSong(song)) return null;
+    if (isDemoSong(song) || isPublicSong(song)) return null;
     const sourceRef = getPlaybackSourceRef(song);
     const providerId = sourceRef.kind === 'online' ? sourceRef.providerId : undefined;
     // The provider's own player fetches what it plays; there is no URL for this app to prefetch.
@@ -308,6 +309,8 @@ const prefetchSong = async (
     if (signal.aborted) return;
     // The bundled demo tracks play from static files: there is no URL, lyric or cover to fetch.
     if (isDemoSong(song)) return;
+    // Public-search songs resolve their address and words on play, not through a provider.
+    if (isPublicSong(song)) return;
 
     const sourceRef = getPlaybackSourceRef(song);
     if (sourceRef.kind === 'local' || sourceRef.kind === 'navidrome') {

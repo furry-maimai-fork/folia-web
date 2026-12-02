@@ -26,7 +26,7 @@ type SearchSourceAvailability = {
     canSearch?: (providerId: OnlineProviderId) => boolean;
 };
 
-/** 按上面的规则排出来源：当前平台在最前，其余在线平台按注册顺序，然后本地、Navidrome。 */
+/** 按上面的规则排出来源：当前平台在最前，其余在线平台按注册顺序，然后内置推荐、本地、Navidrome。 */
 export const resolveSearchSources = ({
     providers,
     activeProviderId,
@@ -34,30 +34,13 @@ export const resolveSearchSources = ({
     navidromeReady,
     canSearch = () => true,
 }: SearchSourceAvailability): SearchSource[] => {
-    const byId = new Map(providers.filter(provider => canSearch(provider.providerId)).map(provider => [provider.providerId, provider]));
-    const { ready: others } = resolveParticipants(
-        [...byId.values()]
-            .filter(provider => provider.providerId !== activeProviderId)
-            .map(provider => ({
-                sourceId: provider.providerId,
-                access: getSourceDeclaration(provider.providerId)?.search?.access
-                    ?? (provider.requiresAccount === false ? 'anonymous' as const : 'account' as const),
-                checksAvailability: true,
-            })),
-        ({ sourceId }) => {
-            const provider = byId.get(sourceId);
-            return {
-                enabled: Boolean(provider),
-                availability: provider?.availability ?? { configured: false },
-                signedIn: provider?.status === 'authenticated',
-            };
-        },
-        'search',
-    );
+    // 搜索页要能试每一个能搜的平台，不要求先登录：登录只影响歌单/收藏等账户能力，不影响匿名搜索。
+    const searchable = providers.filter(provider => canSearch(provider.providerId));
+    const others = searchable.filter(provider => provider.providerId !== activeProviderId);
     return [
-        // Not with no platform at all (the active id then names none), nor where the active one has no search.
-        ...(byId.has(activeProviderId) ? [activeProviderId] : []),
-        ...others,
+        ...(searchable.some(provider => provider.providerId === activeProviderId) ? [activeProviderId] : []),
+        ...others.map(provider => provider.providerId),
+        'demo' as const,
         ...(hasLocalSongs ? ['local' as const] : []),
         ...(navidromeReady ? ['navidrome' as const] : []),
     ];

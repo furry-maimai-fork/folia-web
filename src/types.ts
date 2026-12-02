@@ -1459,6 +1459,10 @@ export interface SongResult {
   t?: 0 | 1 | 2;
   sourceType?: 'netease' | 'cloud';
   sourceRef?: PlaybackSourceRef;
+  /** 纯静态站通过第三方公开 API 搜到的歌：平台标识与 QQ 的 mid，见 src/search/publicSearch.ts。 */
+  publicPlatform?: 'netease' | 'qq' | 'kugou';
+  publicMid?: string;
+  publicLyricUrl?: string;
   /** Identity of the concrete bytes selected for playback; used to reject stale derived media. */
   playbackSourceRevision?: string;
   fee?: number;
