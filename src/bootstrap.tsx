@@ -140,12 +140,12 @@ void Promise.allSettled([bootFolium(), bootNavidrome()])
         if (folium.status === 'rejected') console.error('[Bootstrap] Folium boot failed:', folium.reason);
         if (navidrome.status === 'rejected') console.warn('[Navidrome] Server preset boot failed:', navidrome.reason);
     })
-    .finally(() => {
+    .finally(async () => {
         // Not in the performance check's window: the cover migration it may start writes through a
         // first-party channel (the main window runs it).
         if (!isPerfCheckSurface) initializeLocalCoverRuntime();
-        // The bundled tracks and the radio wall are what this build opens on: seeded before the first
-        // render so the startup view and the first-run prompt gates see them.
-        seedDemoPlayback();
+        // The bundled tracks and the recommended playlist are what this build opens on: seeded before
+        // the first render so the home tab already shows the built-in songs.
+        await seedDemoPlayback();
         renderApp();
     });

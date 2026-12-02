@@ -9,9 +9,10 @@ import {
 import { useSettingsModalStore } from '../stores/useSettingsModalStore';
 import { usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
 import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
-import { createFoliaPlaylist, getFoliaPlaylistSummaries } from '../services/foliaPlaylist/foliaPlaylistService';
+import { createFoliaPlaylist, getFoliaPlaylists } from '../services/foliaPlaylist/foliaPlaylistService';
 import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
 import { useSearchNavigationStore } from '../stores/useSearchNavigationStore';
+import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
 
 // src/demo/seed.ts
@@ -46,7 +47,8 @@ const migrateForcedStartupDefaults = () => {
 /** 把内置曲目放进一张「推荐」歌单：资料库首页的 Folia 页签里就能看见，不改首页结构。 */
 const ensureRecommendedPlaylist = async () => {
     try {
-        const playlists = await getFoliaPlaylistSummaries();
+        // 只读歌单本身，不做会去读整份本地曲库的修复摘要；首屏要等它。
+        const playlists = await getFoliaPlaylists();
         if (playlists.some(playlist => playlist.name === '推荐' && !playlist.isFavorite)) return;
         await createFoliaPlaylist('推荐', DEMO_SONGS);
         await useFoliaPlaylistsStore.getState().refresh();
@@ -55,7 +57,7 @@ const ensureRecommendedPlaylist = async () => {
     }
 };
 
-export const seedDemoPlayback = (): void => {
+export const seedDemoPlayback = async (): Promise<void> => {
     if (typeof window === 'undefined') return;
 
     migrateForcedStartupDefaults();
@@ -76,6 +78,9 @@ export const seedDemoPlayback = (): void => {
 
     // 打开后先看到内置曲库：资料库停在 Folia 页签（网格与 Bravais 都支持），没有记录时才设置。
     try {
+        if (localStorage.getItem('library_suite') === null) {
+            useLibrarySuiteStore.getState().setSuite('grid');
+        }
         if (localStorage.getItem('last_home_view_tab') === null) {
             localStorage.setItem('last_home_view_tab', 'folia');
             useSearchNavigationStore.setState({ homeViewTab: 'folia' });
@@ -94,5 +99,5 @@ export const seedDemoPlayback = (): void => {
     setCachedCoverUrl(first.album.coverUrl ?? null);
     setLyricsState(demoLyricsOf(first));
 
-    void ensureRecommendedPlaylist();
+    await ensureRecommendedPlaylist();
 };
