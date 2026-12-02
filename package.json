@@ -2,7 +2,7 @@
   "name": "folia-major",
   "productName": "Folia",
   "desktopName": "folia-major.desktop",
-  "description": "Lyrics Reimagine",
+  "description": "Folia 的纯静态示例版：无登录、无服务器、无在线音源，内置示例曲目与逐字歌词，默认打开电台墙",
   "author": {
     "name": "chthollyphile",
     "email": "chthollyphile@users.noreply.github.com"

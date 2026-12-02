@@ -24,6 +24,7 @@ import { useOnlineProviderAccountStore } from '../stores/useOnlineProviderAccoun
 import { saveLyricCacheSongMetadata } from './lyricExport/lyricCacheMetadata';
 import { errorFields } from '../utils/errorText';
 import { itemTraits } from './onlineMusic/itemTraits';
+import { demoAudioUrlOf, demoLyricsStateOf, isDemoSong } from '../demo/demoLibrary';
 
 // How long playback waits for a stored copy's header to give its play length (`wholeCopy`). Past
 // it the copy plays untested: the check must not hold up a song that starts from the cache.
@@ -56,6 +57,11 @@ export async function loadOnlineSongAudioSource(
     prefetched: PrefetchedSongData | null,
     options: LoadOnlineAudioSourceOptions = {},
 ): Promise<OnlineAudioSourceResult> {
+    // The bundled demo tracks carry their own audio under public/demo, not a provider URL.
+    if (isDemoSong(song)) {
+        const audioSrc = demoAudioUrlOf(song);
+        if (audioSrc) return { kind: 'ok', audioSrc };
+    }
     // The copy in the media cache is taken only where it was fetched at the level the option now
     // means for this song's provider, or at an unknown one. A copy of another level is passed
     // over for a URL of the level asked for: the option decides what plays, cached or not.
@@ -203,6 +209,17 @@ export async function loadOnlineSongLyrics(
     }
 ): Promise<void> {
     const { isCurrent, onLyrics, onPureMusicChange, onStateChange, onAutoMatchStart, onAutoMatchError, onDone } = callbacks;
+    // The bundled demo tracks ship their own word-timed lyrics: nothing is read from the cache and no
+    // provider is asked, whatever the lyric settings say.
+    if (isDemoSong(song)) {
+        const state = demoLyricsStateOf(song);
+        onStateChange?.(state);
+        onPureMusicChange?.(false);
+        if (!isCurrent()) return;
+        onLyrics(state?.onlineOverrideLyrics ?? null);
+        onDone();
+        return;
+    }
     // An item of a kind with no lyrics (a video, say: plan §4.4) is never asked for any, nor matched.
     const itemLyrics = itemTraits(song).lyrics;
     if (itemLyrics === 'none') {

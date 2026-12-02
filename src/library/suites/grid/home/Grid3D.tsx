@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Loader2, Settings, Cable, X, Menu } from 'lucide-react';
+import { Search, Loader2, Settings, Cable, X, Menu, LibraryBig } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { resolveSearchSource, useSearchNavigationStore } from '../../../../stores/useSearchNavigationStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -11,8 +11,6 @@ import NavidromeGrid3DView from './NavidromeGrid3DView';
 import { useGrid3DTabKeys } from './useGrid3DTabKeys';
 import DesktopGrid3DSurface from './DesktopGrid3DSurface';
 import OnlineProviderAccountlessPanel from '../account/OnlineProviderAccountlessPanel';
-import HomeLoginPanel from '../../../../components/login/HomeLoginPanel';
-import SwitcherPill from '../../../../components/login/SwitcherPill';
 import ExploreSurface from '../../../../components/app/home/explore/ExploreSurface';
 import { createOnlineGridViewCollection } from '../../../../components/app/home/gridViewCollectionAdapters';
 import { hasExploreWallEntries } from '../../../../components/app/lattice/exploreWall';
@@ -876,8 +874,12 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         <Loader2 className="animate-spin opacity-30" size={28} />
                     </div>
                 ) : isOnlineTab && activeAccountView === 'guest' ? (
-                    // One button: it opens the sign-in window, where the platform is chosen.
-                    <HomeLoginPanel account={account} />
+                    // 纯静态示例站：没有在线平台可登录，这里只说明内置曲库在哪。
+                    <div className="flex flex-1 w-full flex-col items-center justify-center space-y-3 px-6 text-center" data-testid="demo-library-notice">
+                        <LibraryBig size={34} className="opacity-25" />
+                        <h2 className="text-2xl font-bold opacity-90">{t('home.demoLibraryTitle')}</h2>
+                        <p className="max-w-md text-sm leading-6 opacity-50 whitespace-pre-line">{t('home.demoLibraryBody')}</p>
+                    </div>
                 ) : homeViewTab === 'explore' ? (
                     online.canUseExplore && (
                         <ExploreSurface
@@ -956,8 +958,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                 )}
             </div>
 
-            {/* The active account and the way back to the player; the sign-in window opens from it. */}
-            <SwitcherPill account={account} onBackToPlayer={onBackToPlayer} />
+            {/* 纯静态示例站没有账户入口。 */}
 
         </div>
     );

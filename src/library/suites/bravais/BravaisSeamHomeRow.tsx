@@ -7,7 +7,7 @@ import type { BravaisHomeShortcut } from './bravaisHomeModels';
 import type { BravaisSeamLevel } from './bravaisSeamLevel';
 import BravaisSeamHomeTools, { homePageLayout } from './BravaisSeamHomeTools';
 import BravaisSeamAccountSwitcher from './BravaisSeamAccountSwitcher';
-import { BravaisSeamAccountSlot, HomeSeamSections, HomeSeamShortcuts, seamTabClassName } from './BravaisSeamHome';
+import { HomeSeamSections, HomeSeamShortcuts, seamTabClassName } from './BravaisSeamHome';
 import { BravaisSeamFlipText, useBravaisSeamFade } from './BravaisSeamFlip';
 import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion } from './bravaisSeamMotion';
@@ -184,11 +184,6 @@ const BravaisSeamHomeRow: React.FC<{
                     <ListFilter aria-hidden />
                 </button>
             )}
-            {home?.account && (
-                <div ref={accountRef} className="bravais-seam-row-account">
-                    <BravaisSeamAccountSlot account={home.account} compact={compact || fit.accountCompact} />
-                </div>
-            )}
             {home && (
                 <BravaisSeamHomeTools home={home} compact={compact} onExpand={expand}
                     menuShortcuts={rowShortcuts && !shortcutsInRow ? rowShortcuts : null} onOpenShortcut={openShortcut}
@@ -206,12 +201,6 @@ const BravaisSeamHomeRow: React.FC<{
                 {measureNav('untitled', { title: false, jumps: true, abbreviated: false })}
                 {measureNav('no-shortcuts', { title: false, jumps: false, abbreviated: false })}
                 {measureNav('short', { title: false, jumps: false, abbreviated: true })}
-                {home?.account && (
-                    <>
-                        <div data-bravais-row-measure="account-full"><BravaisSeamAccountSwitcher account={home.account} compact={compact} measure /></div>
-                        <div data-bravais-row-measure="account-compact"><BravaisSeamAccountSwitcher account={home.account} compact measure /></div>
-                    </>
-                )}
             </div>
         </div>
     );

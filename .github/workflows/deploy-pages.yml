@@ -1,0 +1,82 @@
+name: Deploy static site to Pages
+
+# 纯静态演示站：dist/ 里的文件由 GitHub Pages 直接托管，没有服务端、没有在线音源、没有登录。
+# 触发：推 main 或手动。PR 上只跑 CI，不发布。
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages 的部署串行化：后一次发布等前一次结束，避免互相覆盖。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-ubuntu-latest-node24-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # 项目页部署在 /<repo>/ 下；FOLIA_BASE_PATH 让 index.html 的资源都带这个前缀。
+      # 演示站不要 PWA（旧 Service Worker 会让发版慢一拍，且离线缓存没有意义）。
+      - name: Build for the repository path
+        env:
+          FOLIA_BASE_PATH: /${{ github.event.repository.name }}/
+          FOLIA_PWA: 'off'
+          FOLIA_NEBBIA_STROKES: 'off'
+        run: npx vite build
+
+      - name: Check the sub-path build
+        run: |
+          test -f dist/index.html
+          grep -q "src=\"/${{ github.event.repository.name }}/assets/" dist/index.html
+          test ! -f dist/sw.js
+          echo "static base path ok"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

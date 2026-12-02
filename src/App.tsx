@@ -18,7 +18,6 @@ import PlayerPanel from './components/app/PlayerPanel';
 import ThemeQuickEditorHost from './components/panelTab/ThemeQuickEditor';
 import AppDialogs from './components/app/dialogs/AppDialogs';
 import { useProviderSignOut } from './components/app/dialogs/useProviderSignOut';
-import LoginHost from './components/login/LoginHost';
 import { useSettingsDialogModel } from './components/app/dialogs/useSettingsDialogModel';
 import AppOverlays from './components/app/overlays/AppOverlays';
 import SurfacePlaybackHost from './components/app/playback/surface/SurfacePlaybackHost';
@@ -191,7 +190,6 @@ import { useVisualizerTunings } from './components/visualizer/useVisualizerTunin
 import { usePlaybackRuntimeRefs } from './components/app/playback/usePlaybackRuntimeRefs';
 import { useElectronWindowChrome } from './hooks/useElectronWindowChrome';
 import { runTransportButtonAction, useTransportCommandRefs } from './components/app/playback/bridges/useTransportCommandRefs';
-import { useAccountReads } from './hooks/useAccountReads';
 import { useAudioOutputDevice } from './hooks/useAudioOutputDevice';
 import { useThemeQuickEditorContext } from './hooks/useThemeQuickEditorContext';
 import { usePlayerBottomBarOffset } from './hooks/usePlayerBottomBarOffset';
@@ -806,7 +804,6 @@ export default function App() {
         () => omni.refreshProviderPlaylists(activeProviderId),
         [activeProviderId],
     );
-    useAccountReads();
     const {
         stageStatus,
         setStageStatus,
@@ -2975,8 +2972,6 @@ export default function App() {
             />
 
             <AppDialogs model={appDialogsModel} />
-            {/* 登录窗口挂在最外层：每个资料库界面（网格、Bravais、文本）都用 openLoginWindow 打开同一个窗口。 */}
-            <LoginHost account={accountController} />
             {signOutDialog}
             <ReleaseNotesDialog
                 isOpen={startupExperience.isReleaseNotesOpen}

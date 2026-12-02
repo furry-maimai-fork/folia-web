@@ -2369,6 +2369,8 @@ export default {
     "onlineProvider": "Penyedia musik online",
     "providerNotConfigured": "API tidak dikonfigurasi untuk Web",
     "providerNoAccount": "Tanpa login",
+    "demoLibraryTitle": "Pustaka demo bawaan",
+    "demoLibraryBody": "Situs ini menyertakan beberapa lagu dan liriknya; tidak perlu login ke platform mana pun.\nKembali ke dinding radio dan buka kartu untuk mendengarkan.",
     "qrScanned": "Dipindai! Konfirmasi di ponsel Anda.",
     "loginSuccess": "Login Berhasil!",
     "restartBackend": "Mulai ulang backend",

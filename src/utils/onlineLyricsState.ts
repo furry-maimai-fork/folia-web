@@ -1,6 +1,7 @@
 import { getFromCacheWithMigration, saveToCache } from '../services/db';
 import { getSongResourceCacheKey } from '../services/onlineMusic/resourceKeys';
 import type { OnlineLyricsState, SongResult } from '../types';
+import { demoLyricsStateOf, isDemoSong } from '../demo/demoLibrary';
 import type { MigrationResult } from './lyrics/renderHints';
 import { migrateLyricDataRenderHints as migrateLyrics } from './lyrics/renderHints';
 import { isPureMusicLyricText } from './lyrics/pureMusic';
@@ -27,6 +28,8 @@ export const getOnlineLyricsStateCacheKey = (song: SongResult) =>
     `${getSongResourceCacheKey('lyric', song)}${ONLINE_LYRICS_STATE_SUFFIX}`;
 
 export const loadOnlineLyricsState = async (song: SongResult): Promise<OnlineLyricsState | null> => {
+    // The bundled demo tracks' lyrics are compiled in, not stored in the cache.
+    if (isDemoSong(song)) return demoLyricsStateOf(song);
     const key = getOnlineLyricsStateCacheKey(song);
     return getFromCacheWithMigration<OnlineLyricsState>(key, migrateOnlineLyricsState);
 };

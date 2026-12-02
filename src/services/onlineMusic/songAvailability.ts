@@ -4,6 +4,7 @@ import i18n from '../../i18n/config';
 import { getOnlineMusicProviderForSong } from './providerRegistry';
 import { isSourceEnabled } from './sourceReadiness';
 import { getPlaybackSourceRef } from '../../utils/appPlaybackGuards';
+import { isDemoSong } from '../../demo/demoLibrary';
 
 // src/services/onlineMusic/songAvailability.ts
 
@@ -38,6 +39,8 @@ export const getSongUnavailableLabel = (
  */
 export const isSongSourceMissing = (song: SongResult | null | undefined): boolean => {
     if (!song) return false;
+    // 内置示例曲目的音频就在站点里，没有「平台没注册」这回事。
+    if (isDemoSong(song)) return false;
     const sourceRef = getPlaybackSourceRef(song);
     // Folium 2.0 (plan §5.3): a source used only for matching, or switched off, counts as missing here too.
     return sourceRef.kind === 'online' && !isSourceEnabled(sourceRef.providerId);

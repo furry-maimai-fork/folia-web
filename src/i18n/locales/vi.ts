@@ -2369,6 +2369,8 @@ export default {
     "onlineProvider": "Nền tảng nhạc trực tuyến",
     "providerNotConfigured": "Bản Web chưa cấu hình API",
     "providerNoAccount": "Không cần đăng nhập",
+    "demoLibraryTitle": "Thư viện demo có sẵn",
+    "demoLibraryBody": "Trang này có sẵn vài bài hát và lời bài hát; không cần đăng nhập nền tảng nào.\nQuay lại tường radio và mở một thẻ để nghe.",
     "qrScanned": "Đã quét! Xác nhận trên điện thoại.",
     "loginSuccess": "Đăng nhập thành công!",
     "restartBackend": "Khởi động lại backend",

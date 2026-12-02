@@ -38,6 +38,7 @@ import { useOnlineProviderAccountStore } from '../../../../stores/useOnlineProvi
 import { setStatusMessage as setStatusMsg, useStatusMessageStore } from '../../../../stores/useStatusMessageStore';
 import { setActiveLocalLyricsSource, setAudioSrc, setCachedCoverUrl, setCurrentSong, setDuration, usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { askedSongKeyRef, keepSongsOfProvidersStanding, providerDropsSoFar, replaceShownSong } from '../currentSong';
+import { isDemoSong } from '../../../../demo/demoLibrary';
 import { onlineFailureToast } from '../source/onlineFailureToast';
 import { loadLocalSongAudio, loadLocalSongHifiSource, loadNavidromeSongAudio, loadOnlineSongAudio } from '../source/songAudioSource';
 import { useLyricSettingsStore } from '../../../../stores/useLyricSettingsStore';
@@ -400,7 +401,7 @@ const restoreSourceForSong = async (
         return 'restored';
     }
 
-    if (!omni.canPlaySong(song)) {
+    if (!isDemoSong(song) && !omni.canPlaySong(song)) {
         tellFailure(onlineFailureOf({ operation: 'audio', providerId: getOnlineProviderIdForSong(song) ?? undefined }, {}));
         return 'failed';
     }

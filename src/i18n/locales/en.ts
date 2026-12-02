@@ -2369,6 +2369,8 @@ export default {
     "onlineProvider": "Online music provider",
     "providerNotConfigured": "API is not configured for Web",
     "providerNoAccount": "No sign-in needed",
+    "demoLibraryTitle": "Built-in demo library",
+    "demoLibraryBody": "This site ships a few songs and their lyrics; no platform sign-in is needed.\nGo back to the radio wall and open a card to listen.",
     "qrScanned": "Scanned! Confirm on your phone.",
     "loginSuccess": "Login Successful!",
     "restartBackend": "Restart backend",

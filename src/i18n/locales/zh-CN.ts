@@ -2369,6 +2369,8 @@ export default {
     "onlineProvider": "在线音乐平台",
     "providerNotConfigured": "Web 端未配置 API",
     "providerNoAccount": "无需登录",
+    "demoLibraryTitle": "内置示例曲库",
+    "demoLibraryBody": "这个站点自带几首歌与歌词，不需要登录任何平台。\n回到电台墙，点开一张卡片就能听。",
     "qrScanned": "扫描成功！请在手机上确认。",
     "loginSuccess": "登录成功！",
     "restartBackend": "重启后端服务",

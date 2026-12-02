@@ -15,6 +15,16 @@ import fs from 'fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+/** 部署基路径：GitHub Pages 项目页是 /<repo>/，根目录部署留空；缺首尾斜杠也认。 */
+const normalizeWebBase = (value: string | undefined): string => {
+  const raw = (value ?? '').trim();
+  if (!raw || raw === '/') return '/';
+  return `/${raw.replace(/^\/+|\/+$/g, '')}/`;
+};
+
+/** 纯静态演示站可以不要 PWA：FOLIA_PWA=off 时产物里没有 sw.js 与 manifest 注册。 */
+const pwaDisabled = ['off', '0', 'false'].includes(String(process.env.FOLIA_PWA ?? '').toLowerCase());
+
 const LYRIC_PROXY_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,OPTIONS,PATCH,DELETE,POST,PUT',
@@ -205,7 +215,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
     .slice(0, 12)}`;
 
   return {
-    base: process.env.ELECTRON === 'true' ? './' : '/',
+    base: process.env.ELECTRON === 'true' ? './' : normalizeWebBase(process.env.FOLIA_BASE_PATH),
     worker: {
       format: 'es'
     },
@@ -282,7 +292,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       icuFoliaDataPlugin(),
       nebbiaStrokesPlugin(),
       react(),
-      VitePWA({
+      ...(pwaDisabled ? [] : [VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg'],
         devOptions: {
@@ -324,7 +334,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
             }
           ]
         }
-      })
+      })])
     ],
     define: {
       '__COMMIT_HASH__': JSON.stringify(commitHash + commitSuffix),

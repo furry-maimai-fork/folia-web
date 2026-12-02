@@ -2,6 +2,7 @@ import type { SongResult } from '../../../types';
 import { omni } from '../../../services/onlineMusic/omni';
 import { isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
 import { isLocalPlaybackSong, isNavidromePlaybackSong } from '../../../utils/appPlaybackGuards';
+import { isDemoSong } from '../../../demo/demoLibrary';
 // src/components/app/playback/playableSong.ts
 // The two "can this track be played" checks. They are two functions because they do not give the
 // same answer: a track its platform marks unavailable fails the queue's check and passes the
@@ -13,7 +14,7 @@ import { isLocalPlaybackSong, isNavidromePlaybackSong } from '../../../utils/app
  * pass; any other track passes when it is not marked unavailable and its provider can play it.
  */
 export const isQueueSongPlayable = (song: SongResult): boolean => {
-    if (isLocalPlaybackSong(song) || isNavidromePlaybackSong(song)) {
+    if (isLocalPlaybackSong(song) || isNavidromePlaybackSong(song) || isDemoSong(song)) {
         return true;
     }
     return !isSongUnavailable(song) && omni.canPlaySong(song);
@@ -25,5 +26,5 @@ export const isQueueSongPlayable = (song: SongResult): boolean => {
  * play it, marked unavailable or not.
  */
 export const isRestoredSongPlayable = (song: SongResult): boolean => (
-    song.sourceRef?.kind !== 'online' || omni.canPlaySong(song) || omni.canPlayExternally(song)
+    isDemoSong(song) || song.sourceRef?.kind !== 'online' || omni.canPlaySong(song) || omni.canPlayExternally(song)
 );
