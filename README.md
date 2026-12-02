@@ -1,15 +1,17 @@
 # Folia · 纯静态演示站
 
-[在线体验](https://furry-maimai-fork.github.io/folia-web/) · 上游项目 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）
+[在线体验](https://folia-ce.cn/) · 上游项目 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）
 
 这是 Folia v0.8.2 的纯静态改造版：整个应用由 GitHub Pages 直接托管，不需要自己的服务器，也没有登录。
 
 ## 这个版本做了什么
 
-- **首页只有「推荐」**：打开就是资料库首页，整页只有一列内置歌曲，不再强制进入电台墙或播放页；墙面形态也回到默认的海报墙（老访客会通过一次性迁移回到默认）。
-- **搜索可用**：搜索框默认搜内置曲库（结果里的「推荐」来源），也可以切到网易云、QQ 音乐、酷狗。三个平台通过第三方公开聚合 API 搜索与取歌词；QQ/网易云能取到播放地址就放，取不到时只显示结果。
+- **打开先看到内置曲库**：资料库首页默认停在网格 + Folia 页签，里面有一张自动生成的「推荐」歌单，内容是 4 首内置真实录音；Bravais 墙面的 Folia 页签也使用同一张歌单。
+- **搜索默认网易云**：首页搜索框提交后进入网易云来源，也可以切到 QQ 音乐、酷狗和推荐。三个平台通过第三方公开聚合 API 搜索、取歌词与播放地址；网易云/QQ 能取到地址就播放，酷狗公开实例目前只能搜不能放。
+- **歌词匹配支持多平台**：播放页的匹配歌词窗口提供网易云、QQ 音乐、酷狗、AMLLDB 四个来源。
 - **没有登录**：登录窗口、账号入口、启动账号读取与平台登录请求都已移除；在线平台只用于匿名搜索，不保存任何账号。
-- **内置歌曲是真实录音**：4 首可自由分发的真实录音（公版 / CC），来源、许可与署名见 [ATTRIBUTION.md](ATTRIBUTION.md)。歌词是真实歌词，按音频对齐成增强 LRC。
+- **内置歌曲是真实录音**：4 首可自由分发的真实录音（CC BY 4.0），真实歌名/专辑/歌词，歌词按音频对齐成增强 LRC；来源与署名见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+- **本地功能保留**：本地页签、导入音乐文件夹、本地歌词匹配等原功能不变。
 - **纯静态**：没有 `/api` 请求；第三方公开 API 由浏览器直连。PWA 在演示站关闭，避免旧 Service Worker 缓存导致发版后看不到新版本。
 
 其余界面、歌词动画、主题、设置都沿用 Folia 0.8.2。
@@ -27,7 +29,7 @@
 
 ## 第三方接口说明
 
-平台搜索依赖以下公开服务，均非本项目控制，可能限流、改字段或下线：
+平台搜索与歌词依赖以下公开服务，均非本项目控制，可能限流、改字段或下线：
 
 - 网易云 / QQ 音乐：`api.vkeys.cn`（搜索、歌词、QQ 取链）、`music-api.gdstudio.xyz`（网易云取链）
 - 酷狗：`api.i-meto.com`（搜索、歌词；公开实例不提供播放地址）
@@ -42,26 +44,26 @@
 npm ci
 npm run dev
 
-# GitHub Pages 项目页（子路径部署）
-FOLIA_BASE_PATH=/folia-web/ FOLIA_PWA=off npx vite build
+# 自定义域名部署（站点根目录）
+FOLIA_BASE_PATH=/ FOLIA_PWA=off npx vite build
 # 本地根路径预览
 npx vite build && npx vite preview
 ```
 
-`FOLIA_BASE_PATH` 会写进所有资源地址；`FOLIA_PWA=off` 关闭 Service Worker 与 manifest 生成（演示站默认关闭）。
+`FOLIA_BASE_PATH` 会写进所有资源地址；`FOLIA_PWA=off` 关闭 Service Worker 与 manifest 生成（演示站默认关闭）。子路径部署时把它改成 `/folia-web/` 即可。
 
 ## 部署
 
-仓库已带 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)：推 `main` 或手动触发即构建并发布到 GitHub Pages。
+仓库已带 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)：推 `main` 或手动触发即构建并发布到 GitHub Pages，自定义域名为 `folia-ce.cn`。
 
-仓库设置里把 **Settings → Pages → Build and deployment → Source** 选成 **GitHub Actions** 即可；项目页地址是 `https://<owner>.github.io/folia-web/`。
+仓库设置里把 **Settings → Pages → Build and deployment → Source** 选成 **GitHub Actions** 即可；站点地址是 `https://folia-ce.cn/`。
 
 ## 目录说明
 
-- `src/demo/`：内置曲目数据、首页「推荐」视图、启动播种。
+- `src/demo/`：内置曲目数据、首页推荐歌单的播种。
 - `src/search/publicSearch.ts`：第三方公开 API 的搜索、歌词与播放地址适配。
 - `public/demo/audio/`、`public/demo/covers/`：内置曲目的音频与封面。
-- `vite.config.ts`：`FOLIA_BASE_PATH`（子路径部署）与 `FOLIA_PWA`（关闭 PWA）两个构建开关。
+- `vite.config.ts`：`FOLIA_BASE_PATH`（部署基路径）与 `FOLIA_PWA`（关闭 PWA）两个构建开关。
 
 ## 许可
 

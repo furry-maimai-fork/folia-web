@@ -46,22 +46,22 @@ jobs:
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci
 
-      # 项目页部署在 /<repo>/ 下；FOLIA_BASE_PATH 让 index.html 的资源都带这个前缀。
-      # （自定义域名 folia-ce.cn 目前由 Folia-CE/folia-web 占用，释放后把这里改成 / 并加回 public/CNAME。）
+      # 自定义域名 folia-ce.cn 直接挂在站点根目录：资源路径不带 /<repo>/ 前缀。
       # 演示站不要 PWA（旧 Service Worker 会让发版慢一拍，且离线缓存没有意义）。
-      - name: Build for the repository path
+      - name: Build for the custom domain
         env:
-          FOLIA_BASE_PATH: /${{ github.event.repository.name }}/
+          FOLIA_BASE_PATH: /
           FOLIA_PWA: 'off'
           FOLIA_NEBBIA_STROKES: 'off'
         run: npx vite build
 
-      - name: Check the sub-path build
+      - name: Check the build
         run: |
           test -f dist/index.html
-          grep -q "src=\"/${{ github.event.repository.name }}/assets/" dist/index.html
+          test -f dist/CNAME
+          grep -q "src=\"/assets/" dist/index.html
           test ! -f dist/sw.js
-          echo "static base path ok"
+          echo "static build for folia-ce.cn ok"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
