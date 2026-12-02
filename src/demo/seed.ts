@@ -13,6 +13,7 @@ import { createFoliaPlaylist, getFoliaPlaylists } from '../services/foliaPlaylis
 import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
 import { useSearchNavigationStore } from '../stores/useSearchNavigationStore';
 import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
+import { useHomeLayoutSettingsStore } from '../stores/useHomeLayoutSettingsStore';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
 
 // src/demo/seed.ts
@@ -75,6 +76,20 @@ export const seedDemoPlayback = async (): Promise<void> => {
         hasSeenLibrarySuitePrompt: true,
         isPlaybackEntryViewPromptOpen: false,
     });
+
+    // 纯静态站没有在线账户：资料库首页去掉在线音源入口，只保留 Folia 与本地。
+    try {
+        const homeLayout = useHomeLayoutSettingsStore.getState();
+        homeLayout.handleToggleHomeTabPlaylist(false);
+        homeLayout.handleToggleHomeTabRadio(false);
+        homeLayout.handleToggleHomeTabAlbums(false);
+        homeLayout.handleToggleHomeTabExplore(false);
+        if (['playlist', 'radio', 'albums', 'explore'].includes(useSearchNavigationStore.getState().homeViewTab)) {
+            useSearchNavigationStore.getState().setHomeViewTab('folia');
+        }
+    } catch {
+        // 隐藏在线入口失败也不影响其它内容。
+    }
 
     // 打开后先看到内置曲库：资料库停在 Folia 页签（网格与 Bravais 都支持），没有记录时才设置。
     try {
