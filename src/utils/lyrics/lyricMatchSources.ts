@@ -7,6 +7,7 @@ import { buildAmllDbSearchQueries, toAmllDbSongResults } from './amllDbCandidate
 import { applyChorusRangesByTime } from './chorusEffects';
 import { hasRenderableLyrics } from './validity';
 import { getLyricSourceOwnAccess, type LyricMatchSearchTarget, type LyricSourceAccess, type LyricSourceLyrics } from './lyricSources';
+import { isPublicPlatform, loadPublicLyricsState, searchPublicSongsCached } from '../../search/publicSearch';
 
 // src/utils/lyrics/lyricMatchSources.ts
 // How each lyric source of lyricSources.ts is searched and fetched: for the match windows, for
@@ -119,6 +120,10 @@ export async function searchLyricsByMatchSource(
     query: string,
     target: LyricMatchSearchTarget,
 ): Promise<SongResult[]> {
+    // 纯静态站没有注册可用的平台 provider：歌词匹配窗口的网易云 / QQ / 酷狗搜索直接走公开聚合 API。
+    if (isPublicPlatform(source)) {
+        return sortByMatchScore(await searchPublicSongsCached(source, query), target);
+    }
     return sortByMatchScore(await getLyricSourceAccess(source).search(query, MATCH_WINDOW_SEARCH_LIMIT, target), target);
 }
 
@@ -126,6 +131,14 @@ export async function fetchLyricsForMatchSource(
     source: LyricProviderSource,
     selectedResult: SongResult,
 ): Promise<LyricMatchFetchResult | null> {
+    if (isPublicPlatform(source)) {
+        const state = await loadPublicLyricsState(selectedResult);
+        if (!state?.onlineOverrideLyrics) return null;
+        return {
+            lyrics: hasRenderableLyrics(state.onlineOverrideLyrics) ? state.onlineOverrideLyrics : null,
+            isPureMusic: false,
+        };
+    }
     const result = await getLyricSourceAccess(source).fetch(selectedResult, { chorusRanges: [] });
     if (!result) return null;
     return {

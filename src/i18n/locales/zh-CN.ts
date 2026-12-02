@@ -2606,6 +2606,9 @@ export default {
   },
   "lyricProvider": {
     "amll": "AMLLDB",
+    "netease": "网易云音乐",
+    "qq": "QQ音乐",
+    "kugou": "酷狗音乐",
   },
   "globalLyricOffset": {
     "title": "全局时间偏移",
@@ -4506,7 +4509,7 @@ export default {
     "macManualUpdateNotice": "提示：macOS 版本需要下载完整安装包手动覆盖更新。",
     "linuxManualUpdateNotice": "提示：Linux 不支持自动更新。请下载完整的 deb、rpm 或 tar.gz 包手动升级；仅正式版且通过 AUR 安装的用户可使用包管理器升级 folia-major-bin。",
     "manualUpdateNotice": "提示：当前平台暂不支持自动更新，请下载安装包手动覆盖更新。",
-    "unofficialBuildNotice": "非官方构建：这个版本既不是 Folia 仓库的 CI 构建的，也不是文档里的自部署方式（Docker、Vercel、Cloudflare），可能经过他人修改或缺少后端服务。遇到问题请先联系提供者，官方版本请从 GitHub Releases 下载。",
+    "unofficialBuildNotice": "演示站：这是 Folia 0.8.2 的纯静态改版，不含登录和后端服务；内置曲目是真实 CC 录音，平台搜索来自第三方公开 API。遇到问题请到仓库提交。",
     "selfHostedBuildNotice": "自部署版本：由部署者自行构建并托管，音乐平台的后端服务也由部署者配置。遇到问题请先联系部署者；确认是 Folia 本身的问题再到 GitHub 反馈。",
     "nowPlayingStatusHint": "固定连接 ws://localhost:9863/api/ws/lyric，请先在本机启动 now-playing 服务。",
     "globalLyricTimelineOffset": "全局时间偏移",

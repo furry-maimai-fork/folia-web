@@ -8,8 +8,10 @@ import {
 } from '../stores/usePlaybackStore';
 import { useSettingsModalStore } from '../stores/useSettingsModalStore';
 import { usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
-import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
 import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
+import { createFoliaPlaylist, getFoliaPlaylistSummaries } from '../services/foliaPlaylist/foliaPlaylistService';
+import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
+import { useSearchNavigationStore } from '../stores/useSearchNavigationStore';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
 
 // src/demo/seed.ts
@@ -41,6 +43,18 @@ const migrateForcedStartupDefaults = () => {
     useLatticeSettingsStore.setState({ latticeWallForm: 'poster' });
 };
 
+/** 把内置曲目放进一张「推荐」歌单：资料库首页的 Folia 页签里就能看见，不改首页结构。 */
+const ensureRecommendedPlaylist = async () => {
+    try {
+        const playlists = await getFoliaPlaylistSummaries();
+        if (playlists.some(playlist => playlist.name === '推荐' && !playlist.isFavorite)) return;
+        await createFoliaPlaylist('推荐', DEMO_SONGS);
+        await useFoliaPlaylistsStore.getState().refresh();
+    } catch (error) {
+        console.warn('[Demo] Failed to seed the recommended playlist', error);
+    }
+};
+
 export const seedDemoPlayback = (): void => {
     if (typeof window === 'undefined') return;
 
@@ -59,8 +73,16 @@ export const seedDemoPlayback = (): void => {
         hasSeenLibrarySuitePrompt: true,
         isPlaybackEntryViewPromptOpen: false,
     });
-    // 首页只有网格 suite 里的「推荐」；默认 suite 是 Bravais，这里固定成 grid。
-    useLibrarySuiteStore.getState().setSuite('grid');
+
+    // 打开后先看到内置曲库：资料库停在 Folia 页签（网格与 Bravais 都支持），没有记录时才设置。
+    try {
+        if (localStorage.getItem('last_home_view_tab') === null) {
+            localStorage.setItem('last_home_view_tab', 'folia');
+            useSearchNavigationStore.setState({ homeViewTab: 'folia' });
+        }
+    } catch {
+        // Storage unavailable: the default tab still shows the library.
+    }
 
     const first = DEMO_SONGS[0];
     if (!first) return;
@@ -71,4 +93,6 @@ export const seedDemoPlayback = (): void => {
     setDuration(first.durationMs / 1000);
     setCachedCoverUrl(first.album.coverUrl ?? null);
     setLyricsState(demoLyricsOf(first));
+
+    void ensureRecommendedPlaylist();
 };

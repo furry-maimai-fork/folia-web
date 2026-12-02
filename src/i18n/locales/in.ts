@@ -2605,7 +2605,10 @@ export default {
     "listenCount_other": "Diputar {{count}} kali"
   },
   "lyricProvider": {
-    "amll": "AMLLDB"
+    "amll": "AMLLDB",
+    "netease": "NetEase Music",
+    "qq": "QQ Music",
+    "kugou": "Kugou Music"
   },
   "globalLyricOffset": {
     "title": "Offset Waktu Global",
@@ -4505,7 +4508,7 @@ export default {
     "macManualUpdateNotice": "Catatan: macOS memerlukan pengunduhan installer lengkap secara manual untuk memperbarui.",
     "linuxManualUpdateNotice": "Linux tidak mendukung pembaruan otomatis. Unduh paket deb, rpm, atau tar.gz lengkap untuk memperbarui secara manual; hanya instalasi AUR stabil yang boleh memperbarui folia-major-bin melalui pengelola paket.",
     "manualUpdateNotice": "Catatan: Pembaruan otomatis tidak didukung di platform ini. Silakan unduh paket secara manual.",
-    "unofficialBuildNotice": "Build tidak resmi: versi ini tidak dibangun oleh CI repositori Folia maupun di-deploy lewat cara self-hosting yang terdokumentasi (Docker, Vercel, Cloudflare), dan mungkin telah dimodifikasi atau tidak memiliki layanan backend. Hubungi pihak yang menyediakannya terlebih dahulu; build resmi ada di GitHub Releases.",
+    "unofficialBuildNotice": "Situs demo: build statis Folia 0.8.2 tanpa login dan tanpa backend. Lagu bawaan adalah rekaman asli berlisensi CC; pencarian platform memakai API publik pihak ketiga. Laporkan masalah di repositori.",
     "selfHostedBuildNotice": "Self-hosted: dibangun dan di-hosting oleh pihak yang men-deploy, termasuk layanan backend platform musik. Hubungi pihak tersebut terlebih dahulu, dan laporkan di GitHub jika memang masalah Folia.",
     "nowPlayingStatusHint": "Terhubung ke ws://localhost:9863/api/ws/lyric. Jalankan layanan now-playing terlebih dahulu.",
     "globalLyricTimelineOffset": "Offset Waktu Global",

@@ -208,8 +208,9 @@ export const loadPublicLyricsState = async (song: SongResult): Promise<OnlineLyr
                 ? encodeURIComponent(String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id))
                 : encodeURIComponent(String(song.id));
             const response = await fetch(`${VKEYS}/v2/music/${platform === 'netease' ? 'netease' : 'tencent'}/lyric?id=${id}`);
-            const payload = await parseJson(response) as { data?: { lrc?: unknown } };
-            lrc = firstText(payload.data?.lrc);
+            const payload = await parseJson(response) as { data?: { lrc?: unknown; trans?: unknown } };
+            // QQ 的接口在部分歌曲上把正文放在 trans 里（lrc 为空串），有 lrc 时仍以 lrc 为准。
+            lrc = firstText(payload.data?.lrc) || firstText(payload.data?.trans);
         }
         if (!lrc.trim()) throw new Error('No lyric text');
         const lyrics = parseEnhancedLRC(lrc);

@@ -47,6 +47,7 @@ jobs:
         run: npm ci
 
       # 项目页部署在 /<repo>/ 下；FOLIA_BASE_PATH 让 index.html 的资源都带这个前缀。
+      # （自定义域名 folia-ce.cn 目前由 Folia-CE/folia-web 占用，释放后把这里改成 / 并加回 public/CNAME。）
       # 演示站不要 PWA（旧 Service Worker 会让发版慢一拍，且离线缓存没有意义）。
       - name: Build for the repository path
         env:
