@@ -149,11 +149,18 @@ void Promise.allSettled([bootFolium(), bootNavidrome()])
         // the first render so the home tab already shows the built-in songs.
         await seedDemoPlayback();
         renderApp();
-        // 纯静态站的动画 / 背景模组在首屏之后加载：37 个客户端不抢首屏的 JS，注册好了设置页和
-        // 已保存的模组样式会自动接上。
+        // 纯静态站的动画 / 背景模组在首屏之后加载：37 个客户端不抢首屏的 JS。再等页面空闲一点
+        // 才开始，慢网络下用户先看到主界面；模组随后注册，设置页和已保存的样式会自动接上。
         if (isMainApp) {
-            void initWebMods().catch((error: unknown) => {
-                console.warn('[WebMods] startup failed; the app runs without them', error);
-            });
+            const startWebMods = () => {
+                void initWebMods().catch((error: unknown) => {
+                    console.warn('[WebMods] startup failed; the app runs without them', error);
+                });
+            };
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(startWebMods, { timeout: 2500 });
+            } else {
+                setTimeout(startWebMods, 2000);
+            }
         }
     });
