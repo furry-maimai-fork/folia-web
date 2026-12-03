@@ -16,6 +16,10 @@ A pure-static build of Folia v0.8.2, served by GitHub Pages at folia-ce.cn. No o
 
 Everything else — interface, lyric visualisers, themes, settings — is Folia 0.8.2.
 
+## Bundled mods
+
+The site ships 37 lyric-visualizer / background mods from the Folium mod market and the local LIZI stages and loads all of them by default. Settings → Advanced → Mods only keeps the switches; there is no import, market install, update or uninstall. Sources, authors and licences are in [MODS.md](MODS.md).
+
 ## Bundled tracks
 
 | Title | Artist | Album | Length |

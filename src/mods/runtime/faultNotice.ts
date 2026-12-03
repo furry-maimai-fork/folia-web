@@ -3,6 +3,7 @@ import type { StatusMessage } from '@/types';
 import { openSettings } from '@/stores/useSettingsModalStore';
 import { setStatusMessage, useStatusMessageStore } from '@/stores/useStatusMessageStore';
 import { useModsStore } from '../useModsStore';
+import { isModsBridgeAvailable } from '../ipc';
 import { FOLIUM_START_LIMIT_MS, foliumModName } from './clientLoader';
 import { FOLIUM_ENTRY_NOTICE_WORDS } from '../folium/kinds';
 import { setFoliumFaultNoticeMuted, setFoliumFaultNotifier, type FoliumNoticeKind } from './status';
@@ -62,7 +63,8 @@ const openModRow = async (modId: string) => {
         // Without the list the window still opens.
     }
     useModsStore.getState().selectMod(modId);
-    openSettings('options', 'modsWindow');
+    // 桌面版有模组窗口；网页版只有设置里的内置模组开关页。
+    openSettings('options', isModsBridgeAvailable() ? 'modsWindow' : 'mods');
 };
 
 const show = ({ modId, piece, shows }: PendingNotice) => {

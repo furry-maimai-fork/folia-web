@@ -25,6 +25,7 @@ import { setNavidromeEnabledState } from './stores/useLibraryStore';
 import { installUiZoom } from './services/uiZoomRuntime';
 import { isMainAppSurface, isObsBrowserSourceSurface, isPerfCheckSurface, isRemoteControlSurface, obsSourceKind } from './utils/appSurface';
 import { seedDemoPlayback } from './demo/seed';
+import { initWebMods } from './mods/runtime/webMods';
 // 副作用 import：store 在模块加载时就把 `<html data-reduce-motion>` 写好并保持同步。放在 bootstrap
 // 而不是 App 里，是因为下面按 URL 挂的根不止 App —— 远程控制窗口的进度辉光也读这个属性。
 import './stores/useMotionSettingsStore';
@@ -147,5 +148,13 @@ void Promise.allSettled([bootFolium(), bootNavidrome()])
         // The bundled tracks and the recommended playlist are what this build opens on: seeded before
         // the first render so the home tab already shows the built-in songs.
         await seedDemoPlayback();
+        // 纯静态站没有 Electron 模组桥：把随站点发布的动画 / 背景模组注册好再渲染。
+        // 但首屏不能等 37 个客户端依次启动：最多等 1.5 秒，剩下的在首屏之后继续注册。
+        if (isMainApp) {
+            const modsReady = initWebMods().catch((error: unknown) => {
+                console.warn('[WebMods] startup failed; the app renders without them', error);
+            });
+            await Promise.race([modsReady, new Promise(resolve => { setTimeout(resolve, 1500); })]);
+        }
         renderApp();
     });

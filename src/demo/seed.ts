@@ -14,6 +14,8 @@ import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
 import { useSearchNavigationStore } from '../stores/useSearchNavigationStore';
 import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
 import { useHomeLayoutSettingsStore } from '../stores/useHomeLayoutSettingsStore';
+import { useDesktopSettingsStore } from '../stores/useDesktopSettingsStore';
+import { readStoredString, setStoredString } from '../stores/storagePrimitives';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
 
 // src/demo/seed.ts
@@ -76,6 +78,16 @@ export const seedDemoPlayback = async (): Promise<void> => {
         hasSeenLibrarySuitePrompt: true,
         isPlaybackEntryViewPromptOpen: false,
     });
+
+    // 这个精简版第一次打开时把内置模组总开关打开；之后尊重用户自己关掉的选择。
+    try {
+        if (readStoredString('folia_web_mods_autoload_v1') === null) {
+            setStoredString('folia_web_mods_autoload_v1', '1');
+            useDesktopSettingsStore.getState().handleToggleModSystem(true);
+        }
+    } catch {
+        // 存储不可用：运行时按默认值加载。
+    }
 
     // 纯静态站没有在线账户：资料库首页去掉在线音源入口，只保留 Folia 与本地。
     try {

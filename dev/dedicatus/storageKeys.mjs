@@ -238,6 +238,8 @@ export const STORAGE_KEYS = [
     'web:lyrics_staff_pattern',
     'web:lyrics_staff_policy',
     'web:minimize_to_tray',
+    'web:folia_web_mods_autoload_v1',
+    'web:folia_web_mods_enabled',
     'web:mod_system_enabled',
     'web:navidrome_config',
     'web:navidrome_config_origin',
