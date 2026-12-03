@@ -148,13 +148,12 @@ void Promise.allSettled([bootFolium(), bootNavidrome()])
         // The bundled tracks and the recommended playlist are what this build opens on: seeded before
         // the first render so the home tab already shows the built-in songs.
         await seedDemoPlayback();
-        // 纯静态站没有 Electron 模组桥：把随站点发布的动画 / 背景模组注册好再渲染。
-        // 但首屏不能等 37 个客户端依次启动：最多等 1.5 秒，剩下的在首屏之后继续注册。
-        if (isMainApp) {
-            const modsReady = initWebMods().catch((error: unknown) => {
-                console.warn('[WebMods] startup failed; the app renders without them', error);
-            });
-            await Promise.race([modsReady, new Promise(resolve => { setTimeout(resolve, 1500); })]);
-        }
         renderApp();
+        // 纯静态站的动画 / 背景模组在首屏之后加载：37 个客户端不抢首屏的 JS，注册好了设置页和
+        // 已保存的模组样式会自动接上。
+        if (isMainApp) {
+            void initWebMods().catch((error: unknown) => {
+                console.warn('[WebMods] startup failed; the app runs without them', error);
+            });
+        }
     });

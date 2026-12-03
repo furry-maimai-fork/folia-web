@@ -113,3 +113,4 @@ public/nebbia-strokes.json
 .coven/
 # ignore workbuddy
 .workbuddy/
+dist-demo/

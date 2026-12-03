@@ -63,7 +63,7 @@ export const applyWebMods = async (): Promise<boolean> => {
         const master = useDesktopSettingsStore.getState().modSystemEnabled;
         const mods = WEB_MOD_RUNTIME.map(mod => ({ ...mod, enabled: master && mod.enabled }));
         useModsStore.setState({ mods, bridgeAvailable: false });
-        await reconcileFoliumClients(mods.filter(mod => mod.enabled), 'main');
+        await reconcileFoliumClients(mods.filter(mod => mod.enabled), 'main', { parallel: true });
         return true;
     } catch (error) {
         console.warn('[WebMods] failed to apply the mod list', error);
