@@ -6,7 +6,7 @@ Folia / Folium 的三维背景：数万根发光柱子组成地形，8 个频段
 - 版本：2.0.2
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网，不读写宿主数据。
-- 入口：`client.mjs`；在 `folium.registries.backgrounds` 注册背景 `sonic`。
+- 入口：`client.js`；在 `folium.registries.backgrounds` 注册背景 `sonic`。
 
 ## 安装
 
@@ -34,5 +34,5 @@ Folia 社区版中 `sonic` 部分的提交作者为 `maimai993`，与本模组�
 
 - 纯渲染端：没有 `main` 入口，不声明任何 permission、`embedOrigins` 或 `experimental`。
 - 设置项：密度、幅度、范围、垂直、景深、发光、平滑、锐利；轨道相机与陀螺仪视差。
-- 代码结构：`client.mjs` 注册背景与设置；`stage.mjs` 负责地形、帧循环与交互；`lib/` 是从社区版对应文件移植的着色器、主题、轨道相机与陀螺仪。
+- 代码结构：`client.js` 注册背景与设置；`stage.js` 负责地形、帧循环与交互；`lib/` 是从社区版对应文件移植的着色器、主题、轨道相机与陀螺仪。
 - 2.0.1 起默认机位改为上方斜俯视（俯角 35°）；2.0.2 仅补作者字段、许可证与来源说明，未改渲染代码。

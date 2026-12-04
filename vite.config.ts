@@ -15,10 +15,11 @@ import fs from 'fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** 部署基路径：GitHub Pages 项目页是 /<repo>/，根目录部署留空；缺首尾斜杠也认。 */
+/** 部署基路径：GitHub Pages 项目页是 /<repo>/，根目录部署留空；./ 给需要随包移动的静态页（Bilibili Toy）。 */
 const normalizeWebBase = (value: string | undefined): string => {
   const raw = (value ?? '').trim();
   if (!raw || raw === '/') return '/';
+  if (raw === './' || raw === '.' || raw === 'relative') return './';
   return `/${raw.replace(/^\/+|\/+$/g, '')}/`;
 };
 

@@ -157,10 +157,7 @@ void Promise.allSettled([bootFolium(), bootNavidrome()])
                     console.warn('[WebMods] startup failed; the app runs without them', error);
                 });
             };
-            if (typeof window.requestIdleCallback === 'function') {
-                window.requestIdleCallback(startWebMods, { timeout: 2500 });
-            } else {
-                setTimeout(startWebMods, 2000);
-            }
+            // 固定延时而不是 requestIdleCallback：后台标签页 / 无头环境里 idle 回调可能一直不触发。
+            setTimeout(startWebMods, 2000);
         }
     });

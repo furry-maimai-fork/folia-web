@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "furry-maimai-fork",
   "description": "LIZI 形态「落日公路」的 Folium 搬运版，保留形态自己的场景背景。",
-  "client": "client.mjs",
+  "client": "client.js",
   "preview": "preview.jpg",
   "folia": ">=0.8.0"
 }

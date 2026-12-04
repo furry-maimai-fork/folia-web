@@ -114,3 +114,5 @@ public/nebbia-strokes.json
 # ignore workbuddy
 .workbuddy/
 dist-demo/
+dist-toy/
+bili-toy-folia.zip

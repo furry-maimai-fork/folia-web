@@ -81,7 +81,7 @@
 
 别用「应该可以」结案，每条都给实测数据：
 
-1. **语法**：`node --check` 每个 `.mjs` / `.cjs`。
+1. **语法**：`node --check` 每个 `.js` / `.cjs`。
 2. **manifest**：走加载器校验 `validateManifest(require('./mod.json'))`（在 `electron/modSystem/manifest.cjs`），
    顺带确认 `visualizers` 解析出来的条目数。
 3. **DOM 桩冒烟**（无需浏览器）：模拟 `document.createElement`（元素桩带 `style/children/append/remove`）
@@ -127,7 +127,7 @@
 | 内容改了之后模组保持禁用 | 摘要失配会**撤销信任**，必须重新确认 | 重新启用并确认；别只点「启用」 |
 | 整屏冻住，而不是某一句没效果 | `paint()` 里抛异常会被 MotionValue 订阅链吞掉并**断开订阅** | 建层与逐帧更新都要 try/catch 兜底（退化成朴素整行 + `console.warn` 带 `[modId]` 前缀） |
 | 设置看不到 | 设置卡片由宿主渲染在动画模式选择器下面，所以要先选中该模式 | 面板不再由模组插入 DOM，模组换版本不影响它 |
-| 拖动旋钮画面不动 | schema 的 key 与解算层对不上（面板写了、解算层不认），或渲染层没每帧读 `ctx.getSettings()` | schema 的 key / 缺省 / 范围必须与 `cineramaOptions.mjs` 逐项一致（`cineramaTextStyle.test.ts` 锁住）；渲染层每帧读、不缓存 |
+| 拖动旋钮画面不动 | schema 的 key 与解算层对不上（面板写了、解算层不认），或渲染层没每帧读 `ctx.getSettings()` | schema 的 key / 缺省 / 范围必须与 `cineramaOptions.js` 逐项一致（`cineramaTextStyle.test.ts` 锁住）；渲染层每帧读、不缓存 |
 | 备注里出现 `**` 之类的标记 / 一条备注占三四行 | 备注是照 Markdown 文档的写法写的，而它由宿主当纯文本渲染 | 备注只写纯文本、压到一行左右（中文 ≤64 字、英文 ≤240 字符），`writes knob hints as plain one-liners` 锁住 |
 | 一屏旋钮分不清哪几个是一伙的 / 同一个量有两个旋钮 | 分组照代码里的轴分（一条轴一组），命名照变量名；或者历史上给两个样式各留了一个同类倍率 | 分组照「用户要调什么」（见 5.1 里第 7 条的判据表），命名照用户说法；**同一个量只留一个旋钮**，两条实现路径在渲染层合并成一次乘法 |
 | 拖了一个旋钮画面不动 | 它既不在结构签名里（要立刻重建），也不在权重签名里（要重编 program），又不是每帧现读的连续量 | 三选一：建层时写进 CSS / 读一次 → 结构签名；编译期抽的权重 → 权重签名；速度、漂移这类连续量 → 每帧现读（`test/unit/mod-system/cineramaTextStyle.test.ts` 锁了这个分类） |
@@ -180,7 +180,7 @@ Folium 1 只有一条路：设 `settings` schema，由**宿主**渲染表单。
 自定义面板那一套（锚点、单例、补挂、配色照抄）在 Folium 1 下都已作废；留下的是 schema 自己的约束：
 
 1. **key / 缺省 / 范围只有一个真源。** 巨幕把 `DEFAULTS` / `RANGES` / 枚举放在解算层
-   `cineramaOptions.mjs`，`cineramaSettingsSchema.mjs` 只补文案与分组。两边硬编码两份，
+   `cineramaOptions.js`，`cineramaSettingsSchema.js` 只补文案与分组。两边硬编码两份，
    漂移的表现就是「面板显示缺省、画面却是另一个数」——不报错，只能靠眼睛看出来。
    `cineramaTextStyle.test.ts` 逐键比对两边，锁住这条。
 2. **备注是纯文本，而且只写一行。** 备注由宿主当纯文本渲染，`**加粗**` 会原样显示成两个星号；

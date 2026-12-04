@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "furry-maimai-fork",
   "description": "LIZI 形态「余烬」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
-  "client": "client.mjs",
+  "client": "client.js",
   "preview": "preview.jpg",
   "folia": ">=0.8.0"
 }

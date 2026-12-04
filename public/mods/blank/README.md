@@ -6,7 +6,7 @@ Folia / Folium 的「空白」歌词样式：不渲染任何歌词元素，只�
 - 版本：1.0.2
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网，不读写宿主数据。
-- 入口：`client.mjs`；在 `folium.registries.visualizers` 注册歌词样式 `blank`。
+- 入口：`client.js`；在 `folium.registries.visualizers` 注册歌词样式 `blank`。
 
 ## 安装
 
@@ -29,4 +29,4 @@ Folia 社区版中 `blank` 部分的提交作者为 `maimai993`，与本模组�
 
 - 纯渲染端：没有 `main` 入口，不声明任何 permission、`embedOrigins` 或 `experimental`。
 - 不依赖歌词数据、音频分析或 WebGL；挂载一个空壳，`hostLayers` 保留背景 / 视频层并关闭字幕。
-- 代码结构：`client.mjs` 注册歌词样式与 `hostLayers`。
+- 代码结构：`client.js` 注册歌词样式与 `hostLayers`。

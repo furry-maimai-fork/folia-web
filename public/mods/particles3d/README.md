@@ -6,7 +6,7 @@ Folia / Folium 的封面粒子舞台背景：封面铺成粒子网格、随频�
 - 版本：2.0.1
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网，不读写宿主数据。
-- 入口：`client.mjs`；在 `folium.registries.backgrounds` 注册背景 `particles`。
+- 入口：`client.js`；在 `folium.registries.backgrounds` 注册背景 `particles`。
 
 ## 安装
 
@@ -34,4 +34,4 @@ Folia 社区版中 `particles` 部分的提交作者为 `maimai993`，与本模�
 
 - 纯渲染端：没有 `main` 入口，不声明任何 permission、`embedOrigins` 或 `experimental`。
 - 设置项：形态（自动 / 丝绸 / 滚筒 / 星球 / 唱片）、网格密度、整体强度、粒子大小、染色强度、自动涟漪、陀螺仪视差。
-- 代码结构：`client.mjs` 注册背景与设置；`stage.mjs` 负责场景、帧循环与交互；`lib/` 是从社区版对应文件移植的几何、形态、着色器、封面加载、轨道相机与陀螺仪。
+- 代码结构：`client.js` 注册背景与设置；`stage.js` 负责场景、帧循环与交互；`lib/` 是从社区版对应文件移植的几何、形态、着色器、封面加载、轨道相机与陀螺仪。

@@ -7,19 +7,19 @@
 
 ## 代码入口
 
-- 清单：`mod.json`（`"folium": 1`、`"client": "client.mjs"`）。纯渲染端模组，**没有** main 入口。
-- 渲染端入口：`client.mjs`（`export default function activate(folium)` → `registries.visualizers.register`）。
+- 清单：`mod.json`（`"folium": 1`、`"client": "client.js"`）。纯渲染端模组，**没有** main 入口。
+- 渲染端入口：`client.js`（`export default function activate(folium)` → `registries.visualizers.register`）。
   它建一次舞台屏面，之后每行换一个内容层，由 `ctx.currentTime` 驱动。
-- 旋钮 schema：`cineramaSettingsSchema.mjs`（交给宿主渲染表单、校验、持久化，并随视觉配置导入导出）。
-- 确定性随机：`cineramaRandom.mjs`（对应 sonnet 的 `sonnetRandom`：FNV-1a hash + 相邻不重复抽取，
+- 旋钮 schema：`cineramaSettingsSchema.js`（交给宿主渲染表单、校验、持久化，并随视觉配置导入导出）。
+- 确定性随机：`cineramaRandom.js`（对应 sonnet 的 `sonnetRandom`：FNV-1a hash + 相邻不重复抽取，
   同一首歌永远抽到同一套组合，seek 与重建都不洗牌）
-- 切分层：`cineramaSplit.mjs`；排版层：`cineramaLayout.mjs`；转场层：`cineramaTransition.mjs`
-- 时序：`cineramaAnimation.mjs`（**只有行相位与逐段进度，没有形态**——形态全在转场层）
-- 视觉处理层：`cineramaTreatment.mjs`（纯数据，样式抽取 + 叠加元素/特效的参数解算 + `CINERAMA_TUNING` 选项）
-- 渲染层：`cineramaRender.mjs`（**唯一碰 DOM 的模块**，样式层 + 叠加层的构建与层内逐帧驱动）
-- 实时旋钮：`cineramaOptions.mjs`（倍率 → 实际参数的解析，缺省恒等）
-- 编译：`cineramaProgram.mjs`（逐行 plan，seed = `歌名|歌手`）
-- 舞台屏体（静态外观层）：`cineramaStage.mjs`
+- 切分层：`cineramaSplit.js`；排版层：`cineramaLayout.js`；转场层：`cineramaTransition.js`
+- 时序：`cineramaAnimation.js`（**只有行相位与逐段进度，没有形态**——形态全在转场层）
+- 视觉处理层：`cineramaTreatment.js`（纯数据，样式抽取 + 叠加元素/特效的参数解算 + `CINERAMA_TUNING` 选项）
+- 渲染层：`cineramaRender.js`（**唯一碰 DOM 的模块**，样式层 + 叠加层的构建与层内逐帧驱动）
+- 实时旋钮：`cineramaOptions.js`（倍率 → 实际参数的解析，缺省恒等）
+- 编译：`cineramaProgram.js`（逐行 plan，seed = `歌名|歌手`）
+- 舞台屏体（静态外观层）：`cineramaStage.js`
 
 ## 权限说明 / Permissions
 
@@ -34,7 +34,7 @@
 
 ## 编译期：plan
 
-`cineramaProgram.mjs` 的 `compileCineramaProgram` 给**每一行歌词**产出一份 plan：四条轴——
+`cineramaProgram.js` 的 `compileCineramaProgram` 给**每一行歌词**产出一份 plan：四条轴——
 切分（`whole/word/clause/grapheme/half`）、排版（`center-stage/upper-third/lower-third/left-band/right-band/letterbox-wide`）、
 转场（`dissolve/fast-blur/press-glitch/pull-back/wipe-out` 五档已实现，**当前只启用 `dissolve`**，见下节；
 它同时管**怎么进**与**怎么退**——原先那条「怎么进」的动画轴已移除，见下节），
@@ -52,14 +52,14 @@
 策略层都是纯数据：split 输出 units、layout 输出 flex/字号/字距表、
 transition 输出统一的 `{opacity, x, y, scale, blur, clip}` 包络帧（enter/hold/exit 三相，
 时长按行窗口占比钳制）、样式输出本组语汇的几何参数（叠加的带另由 `resolveCineramaMarquee` 给）。
-只有 `cineramaRender.mjs` 碰 DOM，且每个 builder 只管自己那层怎么动；
-行级包络由 `client.mjs` 打在每层自己的根节点上，两边不重叠写同一批属性。没有段落/shot 层——
+只有 `cineramaRender.js` 碰 DOM，且每个 builder 只管自己那层怎么动；
+行级包络由 `client.js` 打在每层自己的根节点上，两边不重叠写同一批属性。没有段落/shot 层——
 大屏一次只放一行，还没有需要分组的东西。
 
 ## 两条轴：样式 / 叠加元素（参考实录归纳，已落地）
 
 对照 2026MIXUP 现场大屏的两帧实录归纳出**三种排版本体**，外加**一个可叠加的东西**，全部由
-`cineramaTreatment.mjs` 解算参数、`cineramaRender.mjs` 绘制。两条轴正交，所以未来加第三条轴
+`cineramaTreatment.js` 解算参数、`cineramaRender.js` 绘制。两条轴正交，所以未来加第三条轴
 （新的叠加元素）不用改样式表：
 
 | 轴 | 取值 | 性质 |
@@ -293,7 +293,7 @@ transition 输出统一的 `{opacity, x, y, scale, blur, clip}` 包络帧（ente
 对象**时才生效——紧邻时被转场的 dissolve 顶掉，而密集段落的绝大多数行都是紧邻的，
 剩下首行与几处间奏后各露一次，五档里每一档整首歌的出现率是个位数百分比，且**零测试覆盖**。
 移除后形态只剩转场这一套：要多样性就往 `CINERAMA_TRANSITION_POOL` 里加档（那时进与退会
-一起变，不会再出现「一会儿硬边、一会儿溶解」的混搭）。`cineramaAnimation.mjs` 现在只剩
+一起变，不会再出现「一会儿硬边、一会儿溶解」的混搭）。`cineramaAnimation.js` 现在只剩
 行相位与逐段进度。
 
 **不紧邻就不交叉**：下一行起始离这一行窗口结束超过 0.6s 算有空档（间奏），那时没有交叉
@@ -317,7 +317,7 @@ transition 输出统一的 `{opacity, x, y, scale, blur, clip}` 包络帧（ente
   （`cineramaTransition` 的 `resolveCineramaBandExitPresence` / `EnterPresence`）：
   **退场方前半场淡出、进入方后半场淡入**，两个半场严格互斥，
   任何一帧屏上都只有一条带；换字恰好落在窗口正中（内容也正交叉到各自 50%，
-  最不显眼的位置）。`client.mjs` 对 `layer.bands` **只写 `opacity`**，其余属性一概不碰。
+  最不显眼的位置）。`client.js` 对 `layer.bands` **只写 `opacity`**，其余属性一概不碰。
 
 下面是**叠加层**，不是样式：它建在样式层之上（带在最上）。第三条轴「印前故障（套版错位）」
 已移除，理由见上一节。
@@ -791,8 +791,8 @@ alpha 化），所以叠压关系靠投影而不是透明度。这两点要等�
 模组**不再自带设置面板**、不读写宿主 DOM、不自己持久化——面板的位置与外观由宿主负责，
 模组只提供 schema 与文案。
 
-schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**（解算层的唯一真源），
-`cineramaSettingsSchema.mjs` 只补文案与分组。两边硬编码两份就会漂移成「面板显示缺省、画面却是
+schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.js`**（解算层的唯一真源），
+`cineramaSettingsSchema.js` 只补文案与分组。两边硬编码两份就会漂移成「面板显示缺省、画面却是
 另一个数」；`test/unit/mod-system/cineramaTextStyle.test.ts` 的 `cinerama settings schema` 组锁住
 这一致性，以及「备注是纯文本、一行左右」（中文 ≤64 字、英文 ≤240 字符）两条文案约束。
 
@@ -872,11 +872,11 @@ schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**�
 带内字高、歌名概率、并词、条数、角度、宽高比）变化时由 `cineramaStructureSignature`
 触发当前层立即重建，不用等下一行；连续旋钮（各种速度、漂移、落位节奏）每帧现读；
 **两组权重**（样式、排版落点）不重建当前层，而是走 `cineramaStyleWeightSignature` 重编 program。
-`cineramaTreatment.mjs` 顶部的 `CINERAMA_TUNING` 仍是代码级常量（不进 schema）。
+`cineramaTreatment.js` 顶部的 `CINERAMA_TUNING` 仍是代码级常量（不进 schema）。
 
 ## 舞台屏体
 
-`cineramaStage.mjs` 只负责「硬件」：**铺满整个舞台的屏体**（`inset:0`）+ 扫描线、一层很浅的暗角，
+`cineramaStage.js` 只负责「硬件」：**铺满整个舞台的屏体**（`inset:0`）+ 扫描线、一层很浅的暗角，
 以及歌词所在的 text host。chrome 叠层一律黑白 alpha——主题色是任意格式的 CSS 字符串，
 做不了可靠的透明化（唯一例外见下面的 `screenText`）。
 
@@ -903,7 +903,7 @@ schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**�
   `0 2px 6px rgba(0,0,0,.3)` + 一圈半径为带内字号 0.22 的淡同色光（`TUNING.marquee.text`）。
 
 `palette.screenText`（主题文字色用 `color-mix(in srgb, <主题文字色> 14%, #fff)` 往白里提过的那个）
-现在只剩一个用处：解算失败时的**兜底正文层**（见 `client.mjs`）。跑马灯带的区域底改成强调色的
+现在只剩一个用处：解算失败时的**兜底正文层**（见 `client.js`）。跑马灯带的区域底改成强调色的
 极淡底、边线走 `accent`（辉光档）或 `secondary`（实线档），都不再取中性色。
 斜切丝带两边都不走这里——它是实底胶带，带身取 `accent`、字取主题背景色反白（见 `ribbonSkin`）。
 
@@ -954,9 +954,9 @@ schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**�
 - `mount` 的 container 是宿主给的挂载点，巨幕只往它里面建自己的子树（stage root），
   卸载时 `stage.dispose()` 摘掉；内容的 `ResizeObserver` 由各自的 `layer.dispose()` 断开。
 - **加载器只给入口 URL 加版本**（`?v=<内容摘要>`），子模块是裸相对路径，会留在浏览器 ES module
-  map 里——改了除 `client.mjs` 以外的任何文件后要重载窗口才生效。要彻底解决得让子模块也带
+  map 里——改了除 `client.js` 以外的任何文件后要重载窗口才生效。要彻底解决得让子模块也带
   版本，代价是入口改成 top-level await 的动态 import，现阶段不值得。
-- `folia-mod://` 只服务 `.js/.mjs`、只服务已启用且加载成功的模组；透明导出窗口没有 preload，
+- `folia-mod://` 只服务 `.js/.js`、只服务已启用且加载成功的模组；透明导出窗口没有 preload，
   模组 visualizer 由主进程随渲染配置注入，所以 `mod:cinerama:cinerama-screen` 在导出里同样可用。
 
 ## 排查：看不到设置 / 效果没变
@@ -966,7 +966,7 @@ schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**�
 1. **面板要选到巨幕才出现。** 旋钮由宿主渲染在动画模式选择器下面的设置卡片里，所以顺序是
    「打开设置面板 → 动画模式选巨幕 → 卡片出现」。它不再由模组自己插入 DOM，模组换版本也不会影响它。
 2. **改了子文件要重载窗口，不是点「重新加载」。** 加载器只给入口 URL 加 `?v=<摘要>`，
-   `cineramaRender.mjs` 这类子模块是裸相对路径，会一直留在浏览器 ES module map 里。
+   `cineramaRender.js` 这类子模块是裸相对路径，会一直留在浏览器 ES module map 里。
    点模组面板的「重新加载」只会重新 import 入口，渲染层仍是旧的那份——
    必须 Ctrl/Cmd+R 或重启应用。
 3. **确认跑的是哪一份副本。** 目录扫描顺序见 `electron/modSystem/modSystem.cjs` 的
@@ -977,7 +977,7 @@ schema 的 key / 范围 / 缺省 / 枚举**全部来自 `cineramaOptions.mjs`**�
    只点「启用」不够时要看面板是否提示需重新确认。本仓库 `mods/` 下的开发版模组会把授权更新到
    新内容，方便调试；`userData/mods` 与 `resources/mods` 没有这项豁免。
 5. 症状若是「整屏冻住而不是某一句没效果」：那是 paint 抛异常断掉了时钟订阅。
-   `client.mjs` 已对建层和逐帧更新都做了兜底（退化成朴素整行并 `console.warn`），
+   `client.js` 已对建层和逐帧更新都做了兜底（退化成朴素整行并 `console.warn`），
    开 DevTools 看 `[cinerama]` 前缀的警告即可定位到具体 plan。
 
 ## 逐字时序（跟唱，不等分）

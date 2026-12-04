@@ -7,5 +7,5 @@
   "author": "tumuyan",
   "description": "一个仿跳一跳小游戏的歌词特效。",
   "preview": "preview.png",
-  "client": "client.mjs"
+  "client": "client.js"
 }

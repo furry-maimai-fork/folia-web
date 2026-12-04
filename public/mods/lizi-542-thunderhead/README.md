@@ -6,7 +6,7 @@ LIZI 形态「雷暴云砧」的 Folium 搬运版：原版 HTML / WebGL 原样�
 - 版本：1.0.0
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网、不读写宿主数据。
-- 入口：`client.mjs` + `stage.mjs`（原版形态 HTML），注册歌词样式 `stage`。
+- 入口：`client.js` + `stage.js`（原版形态 HTML），注册歌词样式 `stage`。
 - 依赖：Folium 1，Folia `>= 0.8.0`。
 - 背景：去掉形态自己的黑底（`mix-blend-mode: screen`），叠在 Folia 的背景上。
 

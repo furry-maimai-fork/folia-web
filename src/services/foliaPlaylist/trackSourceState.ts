@@ -4,6 +4,7 @@ import { getNavidromeConfig } from '../navidromeService';
 import { omni } from '../onlineMusic/omni';
 import { getSongUnavailableLabel, isSongUnavailable } from '../onlineMusic/songAvailability';
 import { getPlaybackSourceRef } from '../../utils/appPlaybackGuards';
+import { isDemoSong } from '../../demo/demoLibrary';
 import type { FoliaEntryAvailability, FoliaEntryAvailabilityDeps } from '../../library/core/foliaPlaylist/foliaPlaylist.contract';
 import { resolveFoliaEntryAvailability } from '../../library/core/foliaPlaylist/foliaPlaylistAvailability';
 
@@ -21,9 +22,9 @@ const DEPS: FoliaEntryAvailabilityDeps = {
     isNavidromeConfigured: () => getNavidromeConfig() !== null,
 };
 
-/** 这首歌的来源现在的状态（规则在 foliaPlaylistAvailability）。 */
+/** 这首歌的来源现在的状态（规则在 foliaPlaylistAvailability）。内置曲目由站点自己播放，不算缺音源。 */
 export const resolveTrackSourceAvailability = (track: SongResult): FoliaEntryAvailability => (
-    resolveFoliaEntryAvailability({ song: track }, DEPS)
+    isDemoSong(track) ? { state: 'available' } : resolveFoliaEntryAvailability({ song: track }, DEPS)
 );
 
 export const isTrackSourceUnavailable = (track: SongResult): boolean => (

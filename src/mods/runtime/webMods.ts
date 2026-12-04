@@ -46,7 +46,7 @@ const toRuntimeInfo = (mod: (typeof WEB_MOD_ENTRIES)[number], enabled: boolean):
     embedOrigins: [],
     folia: '>=0.8.0',
     hasMain: false,
-    clientUrl: `${import.meta.env.BASE_URL}mods/${mod.id}/client.mjs`,
+    clientUrl: new URL(`${import.meta.env.BASE_URL}mods/${mod.id}/client.js`, document.baseURI).href,
     folium: 1,
     tier: 'builtin',
     kind: 'standard',

@@ -8,7 +8,7 @@ Folia / Folium 的「房间」歌词样式：薄荷绿纵深隧道。背景是�
 - 版本：1.0.0
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网，不读写宿主数据。
-- 入口：`client.mjs`；在 `folium.registries.visualizers` 注册歌词样式 `room`。
+- 入口：`client.js`；在 `folium.registries.visualizers` 注册歌词样式 `room`。
 - 依赖：Folium 1，Folia `>= 0.8.0`。
 - 预览图：`preview.jpg`（16:9，按模组市场要求提供）。
 

@@ -33,8 +33,8 @@ Folia（Folium 1）的甜歌 / 情歌专用歌词动画模组。纯渲染端实�
 ## 文件
 
 - `mod.json` — 模组清单
-- `client.mjs` — 渲染实现（纯 Canvas 2D）
-- `font.mjs` — 内嵌字体（Dymon ShouXieTi 子集，WOFF2 base64）
+- `client.js` — 渲染实现（纯 Canvas 2D）
+- `font.js` — 内嵌字体（Dymon ShouXieTi 子集，WOFF2 base64）
 - `preview.jpg` — 介绍图
 
 ## 许可证
