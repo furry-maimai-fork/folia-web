@@ -169,6 +169,16 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "origin": "market"
     },
     {
+        "id": "iron-time",
+        "name": "IronTime",
+        "version": "1.0.0",
+        "author": "voidkio",
+        "description": "逐字歌词视觉：热控 / 火花 / 冲击 / 错落布局 / 三态弹簧 / 三级 clamp 字号。逐字时间取宿主 line.words；入场抛起恒定大小、到位锤击、逐字锈蚀碎裂掉落、双层冲击波与震屏；含 style 写入缓存、RGB LUT 预解析、拖尾去渐变等性能优化。原生 DOM + Canvas + 弹簧积分，无 React 依赖。",
+        "permissions": [],
+        "experimental": [],
+        "origin": "market"
+    },
+    {
         "id": "lizi-001-particles",
         "name": "LIZI 001 粒子歌词",
         "version": "1.0.0",

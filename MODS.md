@@ -1,8 +1,8 @@
 # 内置模组与来源
 
-纯静态版内置了 38 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
+纯静态版内置了 39 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
 
-## 模组市场（15 个）
+## 模组市场（16 个）
 
 来自 [Folium 模组市场](https://folium-compound.cielaniska.top/) 的 [catalog.json](https://folium-compound.cielaniska.top/catalog.json)。
 
@@ -23,6 +23,7 @@
 | 黑胶唱片 | `vinyl-disc` | 1.8.0 | pomepii | 未声明 | [Zhangyx0824/folia-mod-vinyl-disc](https://github.com/Zhangyx0824/folia-mod-vinyl-disc) |
 | 提示词 | `visualizer-prompt` | 1.0.12 | baixiao | MIT | [baixiao0919/folia-visualizer-mods](https://github.com/baixiao0919/folia-visualizer-mods) |
 | 跳一跳歌词特效 | `visualizer-jump` | 1.2.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
+| IronTime | `iron-time` | 1.0.0 | voidkio | 未声明 | [voidkio/iron-time](https://github.com/voidkio/iron-time) |
 
 ## 本机 LIZI 形态（21 个）
 
