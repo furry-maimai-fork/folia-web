@@ -169,18 +169,6 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "origin": "market"
     },
     {
-        "id": "lyric-style-switcher",
-        "name": "智能歌词样式切换",
-        "version": "1.2.1",
-        "author": "Huaq520",
-        "description": "把“随机”添加到歌词动画模式列表末尾；从 Folia 的全部官方和第三方歌词动画中随机选择，并支持每首歌随机、固定随机和本地记忆。进入本模组随机时会提示并关闭宿主的同名随机开关。",
-        "permissions": [
-            "filesystem.data"
-        ],
-        "experimental": [],
-        "origin": "market"
-    },
-    {
         "id": "lizi-001-particles",
         "name": "LIZI 001 粒子歌词",
         "version": "1.0.0",
@@ -396,6 +384,16 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "version": "1.1.8",
         "author": "furry-maimai-fork",
         "description": "从 Aria 的「活字」提取的 Folium 歌词样式：金属铅字字盘、字模飞印、A/B 双纸页、逐字上墨、巨物压印与 30 种版式。",
+        "permissions": [],
+        "experimental": [],
+        "origin": "local"
+    },
+    {
+        "id": "zichao",
+        "name": "字潮 Word Tide",
+        "version": "1.1.0",
+        "author": "furry-maimai-fork",
+        "description": "从 Muci 的「字潮」排版引擎提取的 Folium 歌词样式：逐词潮汐构图、16 种版式、双语翻译轨、背景残影、彗星光点、电影抽帧与热浪。",
         "permissions": [],
         "experimental": [],
         "origin": "local"
