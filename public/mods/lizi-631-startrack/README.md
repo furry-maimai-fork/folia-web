@@ -3,7 +3,7 @@
 LIZI 形态「星轨跟拍」的 Folium 搬运版：原版 HTML / WebGL 原样运行在沙箱 iframe 里，Folia 把歌词时钟、逐行歌词、音频频段和节拍喂给它。
 
 - 模组 id：`lizi-631-startrack`
-- 版本：1.0.0
+- 版本：1.0.1
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网、不读写宿主数据。
 - 入口：`client.js` + `stage.js`（原版形态 HTML），注册歌词样式 `stage`。

@@ -19,7 +19,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "name": "52Hz",
         "version": "1.0.1",
         "author": "Folia Mod Samples",
-        "description": "PixiJS 歌词动画：当前句整句出现并逐字点亮，每个节拍从字形轮廓外发出一圈年轮，响度决定粗细与亮度；纯音乐时从随机髓心生长。演示 visualizers + settings + ctx.audio（Folium 1.2）+ 思索教程（ponder.targets），以及模组自带第三方库（vendor/pixi.min.mjs）。",
+        "description": "PixiJS 歌词动画：当前句整句出现并逐字点亮，每个节拍从字形轮廓外发出一圈年轮，响度决定粗细与亮度；纯音乐时从随机髓心生长。演示 visualizers + settings + ctx.audio（Folium 1.2）+ 思索教程（ponder.targets），以及模组自带第三方库（vendor/pixi.min.js）。",
         "permissions": [],
         "experimental": [
             "ponder.targets"
@@ -79,9 +79,9 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "wenflash",
         "name": "文闪",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "author": "furry-maimai-fork",
-        "description": "链式排版歌词动画：逐字落位、入场闪烁、纯色块与镂空、关键词流光与辉光，镜头跟着正在唱的字走。",
+        "description": "链式排版歌词动画：逐字落位、入场闪烁、纯色块与镂空、关键词流光与辉光；1.1.0 降低闪烁与合成开销，镜头跟着正在唱的字走。",
         "permissions": [],
         "experimental": [],
         "origin": "market"
@@ -119,9 +119,9 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "particles3d",
         "name": "粒子 Particles",
-        "version": "2.0.1",
+        "version": "2.1.0",
         "author": "furry-maimai-fork",
-        "description": "封面粒子舞台背景（自 Folia 社区版 particles 像素级移植，上游 Mineradio）：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸/滚筒/星球/唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。three 随包 vendor。纯渲染端，无权限。",
+        "description": "封面粒子舞台背景（自 Folia 社区版 particles 像素级移植，上游 Mineradio）：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸/滚筒/星球/唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深，发光强度可调（默认调低一档）；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。three 随包 vendor。纯渲染端，无权限。",
         "permissions": [],
         "experimental": [],
         "origin": "market"
@@ -129,9 +129,9 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "sonic-bg",
         "name": "音域回响 Sonic Resonance",
-        "version": "2.0.2",
+        "version": "2.1.3",
         "author": "furry-maimai-fork",
-        "description": "音域回响三维背景（默认从上方斜俯视）（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：发光柱地形由 8 频段驱动，低频涟漪扩散、漂浮方块随脉冲呼吸，配色跟随主题；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。调参：密度/幅度/范围/垂直/景深/发光/平滑/锐利。three 随包 vendor。纯渲染端，无权限。",
+        "description": "音域回响三维背景（默认从上方斜俯视）（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：发光柱地形由 8 频段驱动，低频涟漪扩散、漂浮方块随脉冲呼吸，配色跟随主题；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。调参：密度/幅度/范围/垂直/景深/发光/平滑/锐利，以及默认镜头俯角/水平角。three 随包 vendor。纯渲染端，无权限。",
         "permissions": [],
         "experimental": [],
         "origin": "market"
@@ -149,10 +149,12 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "visualizer-prompt",
         "name": "提示词",
-        "version": "1.0.1",
+        "version": "1.0.12",
         "author": "baixiao",
-        "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带着残影飞出去，镜头跟着唱到的位置推近、横移。渲染沿用主程序那套 Pixi 运行时，单独装进一个页面，由 Folia 推歌词、主题与时间。",
-        "permissions": [],
+        "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带残影飞出，镜头跟着推近、横移。渲染沿用主程序的 Pixi 运行时，装进独立页面，由 Folia 推歌词、主题与时间。歌词字体可在模组设置选本机文件；衬线兜底取自 cdn.jsdmirror.cn。",
+        "permissions": [
+            "filesystem.data"
+        ],
         "experimental": [],
         "origin": "market"
     },
@@ -201,7 +203,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-010-embers",
         "name": "LIZI 010 余烬",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「余烬」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
         "permissions": [],
@@ -221,7 +223,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-067-etch",
         "name": "LIZI 067 电蚀刻痕",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「电蚀刻痕」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
         "permissions": [],
@@ -231,7 +233,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-083-frost",
         "name": "LIZI 083 霜花结晶",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「霜花结晶」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
         "permissions": [],
@@ -241,7 +243,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-099-bioluma",
         "name": "LIZI 099 生物荧光",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「生物荧光」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
         "permissions": [],
@@ -371,7 +373,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-629-motionpath",
         "name": "LIZI 629 运动路径",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「运动路径」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
         "permissions": [],
@@ -381,9 +383,19 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "lizi-631-startrack",
         "name": "LIZI 631 星轨跟拍",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "LIZI 形态「星轨跟拍」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+        "permissions": [],
+        "experimental": [],
+        "origin": "local"
+    },
+    {
+        "id": "letterpress",
+        "name": "活字印刷",
+        "version": "1.1.8",
+        "author": "furry-maimai-fork",
+        "description": "从 Aria 的「活字」提取的 Folium 歌词样式：金属铅字字盘、字模飞印、A/B 双纸页、逐字上墨、巨物压印与 30 种版式。",
         "permissions": [],
         "experimental": [],
         "origin": "local"

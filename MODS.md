@@ -1,6 +1,6 @@
 # 内置模组与来源
 
-纯静态版内置了 37 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
+纯静态版内置了 38 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
 
 ## 模组市场（16 个）
 
@@ -14,14 +14,14 @@
 | 巨幕歌词动画 | `cinerama` | 1.0.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
 | 已发送 · iMessage 歌词 | `lizi-imessage-504` | 1.0.0 | LIZI | MIT | [woshi32s/folia-mod-lizi-imessage-504](https://github.com/woshi32s/folia-mod-lizi-imessage-504) |
 | 房间 | `room` | 1.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/room](https://github.com/furry-maimai-fork/room) |
-| 文闪 | `wenflash` | 1.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
+| 文闪 | `wenflash` | 1.1.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
 | 星潮·银河 Stardrift | `stardrift` | 1.39.0 | w0w1w2 | 未声明 | [w0w1w2/stardrift](https://github.com/w0w1w2/stardrift) |
 | 甜甜歌词 | `sweet-lyrics` | 2.4.0 | WJK | 未声明 | [zgp2686/sweet-lyrics](https://github.com/zgp2686/sweet-lyrics) |
 | 空白 Blank | `blank` | 1.0.2 | furry-maimai-fork | 未声明 | [furry-maimai-fork/blank](https://github.com/furry-maimai-fork/blank) |
-| 粒子 Particles | `particles3d` | 2.0.1 | furry-maimai-fork | 未声明 | [furry-maimai-fork/particles3d](https://github.com/furry-maimai-fork/particles3d) |
-| 音域回响 Sonic Resonance | `sonic-bg` | 2.0.2 | furry-maimai-fork | 未声明 | [furry-maimai-fork/sonic-bg](https://github.com/furry-maimai-fork/sonic-bg) |
+| 粒子 Particles | `particles3d` | 2.1.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/particles3d](https://github.com/furry-maimai-fork/particles3d) |
+| 音域回响 Sonic Resonance | `sonic-bg` | 2.1.3 | furry-maimai-fork | 未声明 | [furry-maimai-fork/sonic-bg](https://github.com/furry-maimai-fork/sonic-bg) |
 | 黑胶唱片 | `vinyl-disc` | 1.8.0 | pomepii | 未声明 | [Zhangyx0824/folia-mod-vinyl-disc](https://github.com/Zhangyx0824/folia-mod-vinyl-disc) |
-| 提示词 | `visualizer-prompt` | 1.0.1 | baixiao | MIT | [baixiao0919/folia-visualizer-mods](https://github.com/baixiao0919/folia-visualizer-mods) |
+| 提示词 | `visualizer-prompt` | 1.0.12 | baixiao | MIT | [baixiao0919/folia-visualizer-mods](https://github.com/baixiao0919/folia-visualizer-mods) |
 | 跳一跳歌词特效 | `visualizer-jump` | 1.2.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
 | 智能歌词样式切换 | `lyric-style-switcher` | 1.2.1 | Huaq520 | 未声明（见仓库） | [Huaq520/lyric-style-switcher](https://github.com/Huaq520/lyric-style-switcher) |
 
@@ -33,11 +33,11 @@
 | --- | --- | --- | --- | --- | --- |
 | LIZI 001 粒子歌词 | `lizi-001-particles` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 002 星际歌词 | `lizi-002-starfield` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 010 余烬 | `lizi-010-embers` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 010 余烬 | `lizi-010-embers` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 031 CSS 立方体 | `lizi-031-cube` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 067 电蚀刻痕 | `lizi-067-etch` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 083 霜花结晶 | `lizi-083-frost` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 099 生物荧光 | `lizi-099-bioluma` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 067 电蚀刻痕 | `lizi-067-etch` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 083 霜花结晶 | `lizi-083-frost` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 099 生物荧光 | `lizi-099-bioluma` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 510 积木字墙 | `lizi-510-blockwall` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 542 雷暴云砧 | `lizi-542-thunderhead` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 552 烟雨江南 | `lizi-552-rainpavilion` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
@@ -50,8 +50,16 @@
 | LIZI 617 水底教室 | `lizi-617-underwater` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 621 末日高架 | `lizi-621-overpass` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 628 纸页快闪 | `lizi-628-paperflash` | 1.2.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 629 运动路径 | `lizi-629-motionpath` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
-| LIZI 631 星轨跟拍 | `lizi-631-startrack` | 1.0.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 629 运动路径 | `lizi-629-motionpath` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+| LIZI 631 星轨跟拍 | `lizi-631-startrack` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
+
+## 本机其他模组（1 个）
+
+来自本机的 `letterpress` 仓库（从 Aria 的「活字 Letterpress」提取、按 Folium 1 重写的歌词样式）。
+
+| 名称 | 模组 id | 版本 | 作者 | 许可 | 仓库 |
+| --- | --- | --- | --- | --- | --- |
+| 活字印刷 Letterpress | `letterpress` | 1.1.8 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/letterpress](https://github.com/furry-maimai-fork/letterpress) |
 
 ## 没有内置的同类模组
 

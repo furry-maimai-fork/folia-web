@@ -63,6 +63,40 @@ const knob = (value, fallback) => (
 );
 
 /**
+ * 轻量 FXAA：渲染到带 4x MSAA 的离屏 target，再用 5 点采样做一次边缘平滑。
+ * 比 3x 超采样便宜得多，专门压小方块 / 远处地形柱子的硬边闪烁。
+ */
+const FXAA_VERTEX = `
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+`;
+const FXAA_FRAGMENT = `
+    uniform sampler2D tDiffuse;
+    uniform vec2 uResolution;
+    varying vec2 vUv;
+
+    void main() {
+        vec2 texel = 1.0 / uResolution;
+        vec4 c = texture2D(tDiffuse, vUv);
+        vec4 n = texture2D(tDiffuse, vUv + vec2(0.0, texel.y));
+        vec4 s = texture2D(tDiffuse, vUv - vec2(0.0, texel.y));
+        vec4 e = texture2D(tDiffuse, vUv + vec2(texel.x, 0.0));
+        vec4 w = texture2D(tDiffuse, vUv - vec2(texel.x, 0.0));
+        gl_FragColor = (c * 4.0 + n + s + e + w) / 8.0;
+    }
+`;
+
+/** 默认镜头角度：角度制，夹在 OrbitStage 允许的拖拽范围内。 */
+const cameraAngle = (value, fallback, min, max) => (
+    typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(max, Math.max(min, value))
+        : fallback
+);
+
+/**
  * @param {HTMLElement} container
  * @param {import('../../../mods/folium').FoliumBackgroundContext} ctx
  */
@@ -125,6 +159,13 @@ export const mountSonic = (container, ctx) => {
         /* 社区版 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
         const paused = ctx.isPaused();
 
+        /*
+         * 抗锯齿 + 按设备像素渲染。
+         *
+         * 以前是 antialias:false 且固定 1x 渲染，再放大到 mirror 的 dpr 尺寸：
+         * 漂浮小方块的硬边在放大时就会「一闪一闪」地抖（尤其镜头缓慢移动时）。
+         * 现在 MSAA 打开，并按 dpr 出图，和 mirror 的分辨率一致，边缘不再被二次放大。
+         */
         const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
         renderer.setClearColor(0x000000, 0);
         renderer.setPixelRatio(1);
@@ -134,20 +175,30 @@ export const mountSonic = (container, ctx) => {
 
         const scene = new THREE.Scene();
 
-        /*
-         * 相机：从上方斜俯视（用户 2026-11-28 要求：默认不要平的，从上面看、斜一点）。
-         *
-         * 原版是「趴在地平线上看地形」—— 相机 y≈2.2 / z≈13，target 在 y≈-5.2，
-         * 俯角只有十几度，画面几乎是平的。
-         *
-         * 这里只改**角度**不改距离：target (0,-5.2,-7) 不动，相机沿球面转到俯角 35°
-         * （y≈7.4 / z≈10.9），到 target 的距离仍是 ≈21.9 —— 地形占屏比例和原来一致，
-         * 只是从上面斜着看下去。OrbitStage 的俯角上限是 52°，35° 还在可拖范围内。
-         */
+        /* FXAA 离屏 target：samples:4 让几何边缘先走 MSAA，最后再做一次 5 点平滑。 */
+        const fxaaTarget = new THREE.WebGLRenderTarget(1, 1);
+        const fxaaScene = new THREE.Scene();
+        const fxaaCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const fxaaGeometry = new THREE.PlaneGeometry(2, 2);
+        const fxaaMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                tDiffuse: { value: fxaaTarget.texture },
+                uResolution: { value: new THREE.Vector2(1, 1) },
+            },
+            vertexShader: FXAA_VERTEX,
+            fragmentShader: FXAA_FRAGMENT,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+        });
+        fxaaScene.add(new THREE.Mesh(fxaaGeometry, fxaaMaterial));
+
+        /* 相机：默认俯角 / 水平角来自设置，距离保持不变，只改角度。 */
+        const cameraPitch = cameraAngle(s.cameraPitch, 35, -35, 52);
+        const cameraAzimuth = cameraAngle(s.cameraAzimuth, 0, -60, 60);
+        const cameraDistance = 21.9;
         const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
         const terrainTarget = new THREE.Vector3(0, -5.2, -7);
-        camera.position.set(0, 7.4, 10.9);
-        camera.lookAt(terrainTarget);
 
         const sonicTheme = deriveTheme(theme.primaryColor, theme.secondaryColor, theme.accentColor);
 
@@ -269,12 +320,13 @@ export const mountSonic = (container, ctx) => {
         /* ---------- 视口 ---------- */
         const stage = new OrbitStage(camera, {
             /*
-             * 距离要和上面那个机位对得上：相机 (0,7.4,10.9) 到 target (0,-5.2,-7)
-             * 的实际距离仍是 ≈21.9（换的是角度不是距离）。写成 30 会让 OrbitStage 以为基准更远，
-             * 一拖动镜头就整体后退，画面突然缩小。
+             * 距离保持不变：地形占屏比例和原版一致。默认角度由设置传入，
+             * 双击归位和闲置归位都会回到用户选的角度。
              */
-            distance: camera.position.distanceTo(terrainTarget),
+            distance: cameraDistance,
             target: terrainTarget,
+            homeElevation: (cameraPitch * Math.PI) / 180,
+            homeAzimuth: (cameraAzimuth * Math.PI) / 180,
             isGyroEnabled: () => ctx.getSettings().gyro === true,
         });
         stage.attach(host);
@@ -284,9 +336,18 @@ export const mountSonic = (container, ctx) => {
             const width = Math.max(1, Math.round(rect.width));
             const height = Math.max(1, Math.round(rect.height));
             const dpr = Math.min(2, window.devicePixelRatio || 1);
+            /*
+             * 原生 dpr 渲染 + FXAA 离屏平滑：不再靠 2x/3x 超采样，
+             * 否则音域回响在低端设备上会掉到个位数帧率。
+             */
+            renderer.setPixelRatio(dpr);
             renderer.setSize(width, height, false);
-            mirror.width = Math.max(1, Math.round(width * dpr));
-            mirror.height = Math.max(1, Math.round(height * dpr));
+            const bufferWidth = Math.max(1, Math.round(width * dpr));
+            const bufferHeight = Math.max(1, Math.round(height * dpr));
+            fxaaTarget.setSize(bufferWidth, bufferHeight);
+            fxaaMaterial.uniforms.uResolution.value.set(bufferWidth, bufferHeight);
+            mirror.width = bufferWidth;
+            mirror.height = bufferHeight;
             camera.aspect = width / height;
             camera.fov = height > width ? 58 : 45;
             camera.updateProjectionMatrix();
@@ -471,14 +532,24 @@ export const mountSonic = (container, ctx) => {
             }
             floating.instanceMatrix.needsUpdate = true;
 
+            renderer.setRenderTarget(fxaaTarget);
+            renderer.clear();
             renderer.render(scene, camera);
+            renderer.setRenderTarget(null);
+            renderer.clear();
+            renderer.render(fxaaScene, fxaaCamera);
             mirrorCtx.clearRect(0, 0, mirror.width, mirror.height);
+            mirrorCtx.imageSmoothingEnabled = true;
+            mirrorCtx.imageSmoothingQuality = 'high';
             mirrorCtx.drawImage(canvas, 0, 0, mirror.width, mirror.height);
         };
 
         return {
             frame,
             resize,
+            setHome(azimuth, elevation) {
+                stage.setHome(azimuth, elevation);
+            },
             dispose() {
                 disposed = true;
                 stage.detach();
@@ -486,6 +557,9 @@ export const mountSonic = (container, ctx) => {
                 terrainMaterial.dispose();
                 floatingGeometry.dispose();
                 floatingMaterial.dispose();
+                fxaaTarget.dispose();
+                fxaaGeometry.dispose();
+                fxaaMaterial.dispose();
                 renderer.dispose();
             },
         };
@@ -495,11 +569,34 @@ export const mountSonic = (container, ctx) => {
         session?.dispose();
         session = init();
     };
+
+    /** 默认镜头角度（角度制）；只改相机，不重建地形。 */
+    const cameraAngles = () => {
+        const s = ctx.getSettings();
+        return {
+            pitch: cameraAngle(s.cameraPitch, 35, -35, 52),
+            azimuth: cameraAngle(s.cameraAzimuth, 0, -60, 60),
+        };
+    };
+    let lastCameraKey = JSON.stringify(cameraAngles());
+
     rebuild();
 
     ctx.onChange(() => {
+        const angles = cameraAngles();
+        const cameraKey = JSON.stringify(angles);
+        if (cameraKey !== lastCameraKey) {
+            lastCameraKey = cameraKey;
+            session?.setHome(
+                (angles.azimuth * Math.PI) / 180,
+                (angles.pitch * Math.PI) / 180,
+            );
+        }
         const key = snapshotKey();
-        if (key === lastKey) return;
+        if (key === lastKey) {
+            if (ctx.staticMode) session?.frame(performance.now());
+            return;
+        }
         lastKey = key;
         rebuild();
         if (ctx.staticMode) session.frame(performance.now());

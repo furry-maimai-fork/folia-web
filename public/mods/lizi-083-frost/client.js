@@ -40,7 +40,7 @@ const mountStage = (container, ctx) => {
     const root = document.createElement('div');
     root.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
     const frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.setAttribute('sandbox', 'allow-scripts');
     frame.setAttribute('allow', 'autoplay');
     frame.setAttribute('scrolling', 'no');
     frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;';
