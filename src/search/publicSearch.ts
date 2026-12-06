@@ -2,10 +2,12 @@ import type { OnlineLyricsState, SongResult, UnifiedSong } from '../types';
 import { parseEnhancedLRC } from '../utils/lyrics/parserCore';
 
 // src/search/publicSearch.ts
-// 纯静态站没有自己的音乐后端：搜索结果来自第三方公开聚合 API。
+// 纯静态站没有自己的音乐后端：搜索结果来自第三方公开接口。
 //   网易云：落月 API（api.vkeys.cn）搜索/歌词 + GDStudio 取播放地址（https）。
-//    QQ  ：落月 API（api.vkeys.cn）搜索/歌词/取链（多为试听片段）。
-//    酷狗：Meting（api.i-meto.com）搜索/歌词；公开实例不提供播放地址。
+//    QQ  ：初叶 Meting（musicapi.bixygames.com）搜索/歌词/取播放地址。
+//    酷狗：初叶 Meting（musicapi.bixygames.com）搜索/歌词/取播放地址。
+// 网易云没跟着换：Meting 的取链 302 到 music.126.net，那些响应没有 CORS 头，网页版的
+// <audio crossorigin> + WebAudio 放不出来（QQ / 酷狗的 CDN 有 CORS）。
 // 这些地址随时可能限流、改字段或下线；失败时搜索页显示空结果，播放给一条失败提示。
 
 export type PublicPlatform = 'netease' | 'qq' | 'kugou';
@@ -14,7 +16,17 @@ export const PUBLIC_PLATFORMS: readonly PublicPlatform[] = ['netease', 'qq', 'ku
 
 const VKEYS = 'https://api.vkeys.cn';
 const GDStudio = 'https://music-api.gdstudio.xyz/api.php';
-const METING = 'https://api.i-meto.com/meting/api';
+const METING = 'https://musicapi.bixygames.com/api';
+
+/** Meting 的 server 名（网易云不走这里）。 */
+const METING_SERVER: Record<Exclude<PublicPlatform, 'netease'>, string> = {
+    qq: 'tencent',
+    kugou: 'kugou',
+};
+
+const metingUrl = (platform: Exclude<PublicPlatform, 'netease'>, type: 'search' | 'lrc' | 'url', id: string): string => (
+    `${METING}?server=${METING_SERVER[platform]}&type=${type}&id=${encodeURIComponent(id)}`
+);
 
 export const isPublicPlatform = (value: unknown): value is PublicPlatform => (
     typeof value === 'string' && (PUBLIC_PLATFORMS as readonly string[]).includes(value)
@@ -67,40 +79,33 @@ const songFromNetease = (item: PublicSearchItem): UnifiedSong => {
     } as UnifiedSong;
 };
 
-const songFromQq = (item: PublicSearchItem): UnifiedSong => {
-    const mid = String(item.mid ?? item.songmid ?? item.id ?? '');
-    const coverUrl = httpsUrl(item.cover ?? item.pic ?? item.album_pic);
-    return {
-        id: String(item.id ?? mid),
-        name: firstText(item.song ?? item.title ?? item.name),
-        artists: artistsOf(item.singer ?? item.artist),
-        album: { id: String(item.album ?? ''), name: firstText(item.album), coverUrl },
-        durationMs: parseDurationMs(item.interval ?? item.duration),
-        sourceRef: { kind: 'online', providerId: 'qq', mediaId: mid },
-        publicPlatform: 'qq',
-        publicMid: mid,
-    } as UnifiedSong;
+/** The song id Meting names in its own `url` / `lrc` links (mid for QQ, hash for Kugou). */
+const metingSongId = (item: PublicSearchItem): string => {
+    for (const key of ['url', 'lrc']) {
+        const raw = firstText(item[key]);
+        if (!raw) continue;
+        try {
+            const id = new URL(raw).searchParams.get('id');
+            if (id) return id;
+        } catch {
+            // Not a URL: the fallback below still names the row.
+        }
+    }
+    return String(item.id ?? '');
 };
 
-const songFromKugou = (item: PublicSearchItem): UnifiedSong => {
-    const url = firstText(item.url);
-    let hash = String(item.id ?? '');
-    try {
-        const parsed = new URL(url);
-        hash = parsed.searchParams.get('id') ?? hash;
-    } catch {
-        // Meting's URL is the only place the hash is named; without it the row still shows.
-    }
+const songFromMeting = (platform: Exclude<PublicPlatform, 'netease'>, item: PublicSearchItem): UnifiedSong => {
+    const id = metingSongId(item);
     return {
-        id: hash || firstText(item.title),
+        id,
         name: firstText(item.title ?? item.name),
-        artists: artistsOf(item.author ?? item.artist ?? item.singer),
+        artists: artistsOf(item.author ?? item.artist),
         album: { id: '', name: firstText(item.album), coverUrl: httpsUrl(item.pic) },
         durationMs: parseDurationMs(item.duration ?? item.interval),
-        sourceRef: { kind: 'online', providerId: 'kugou', mediaId: hash },
-        publicPlatform: 'kugou',
-        publicLyricUrl: httpsUrl(item.lrc),
-    };
+        sourceRef: { kind: 'online', providerId: platform, mediaId: id },
+        publicPlatform: platform,
+        publicLyricUrl: httpsUrl(item.lrc) ?? metingUrl(platform, 'lrc', id),
+    } as UnifiedSong;
 };
 
 const parseJson = async (response: Response): Promise<unknown> => {
@@ -124,24 +129,17 @@ const searchNetease = async (query: string): Promise<UnifiedSong[]> => {
     return dataArray(payload).map(songFromNetease).filter(song => song.name);
 };
 
-const searchQq = async (query: string): Promise<UnifiedSong[]> => {
-    const response = await fetch(`${VKEYS}/v2/music/tencent/search/song?word=${encodeURIComponent(query)}&num=30`);
+const searchMeting = async (platform: Exclude<PublicPlatform, 'netease'>, query: string): Promise<UnifiedSong[]> => {
+    const response = await fetch(metingUrl(platform, 'search', query));
     const payload = await parseJson(response);
-    return dataArray(payload).map(songFromQq).filter(song => song.name);
-};
-
-const searchKugou = async (query: string): Promise<UnifiedSong[]> => {
-    const response = await fetch(`${METING}?server=kugou&type=search&id=${encodeURIComponent(query)}`);
-    const payload = await parseJson(response);
-    return dataArray(payload).map(songFromKugou).filter(song => song.name);
+    return dataArray(payload).map(item => songFromMeting(platform, item)).filter(song => song.name);
 };
 
 /** Search one public platform; an unavailable aggregator answers an empty list. */
 export const searchPublicSongs = async (platform: PublicPlatform, query: string): Promise<UnifiedSong[]> => {
     try {
         if (platform === 'netease') return await searchNetease(query);
-        if (platform === 'qq') return await searchQq(query);
-        return await searchKugou(query);
+        return await searchMeting(platform, query);
     } catch (error) {
         console.warn(`[PublicSearch] ${platform} search failed`, error);
         return [];
@@ -161,27 +159,25 @@ export const searchPublicSongsCached = async (platform: PublicPlatform, query: s
 
 const publicSongOf = (song: SongResult) => song as SongResult & {
     publicPlatform?: PublicPlatform;
-    publicMid?: string;
     publicLyricUrl?: string;
     albumCoverFallback?: string;
 };
 
-/** The playable address of a public-platform song; null where the aggregator has none (Kugou) or refuses. */
+/** The playable address of a public-platform song; null where the aggregator has none. */
 export const resolvePublicAudioUrl = async (song: SongResult): Promise<string | null> => {
     const meta = publicSongOf(song);
     const platform = meta.publicPlatform;
-    if (!platform || platform === 'kugou') return null;
+    if (!platform) return null;
+    const mediaId = String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id);
+    if (platform !== 'netease') {
+        // Meting answers a 302 to the platform's CDN (QQ / Kugou send CORS headers).
+        return mediaId ? metingUrl(platform, 'url', mediaId) : null;
+    }
     try {
-        if (platform === 'netease') {
-            const id = encodeURIComponent(String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id));
-            const response = await fetch(`${GDStudio}?types=url&source=netease&id=${id}&br=320`);
-            const payload = await parseJson(response) as { url?: unknown };
-            return httpsUrl(payload.url) ?? null;
-        }
-        const mid = encodeURIComponent(meta.publicMid ?? String(song.id));
-        const response = await fetch(`${VKEYS}/v2/music/tencent/geturl?mid=${mid}&quality=0`);
-        const payload = await parseJson(response) as { data?: { url?: unknown } };
-        return httpsUrl(payload.data?.url) ?? null;
+        const id = encodeURIComponent(mediaId);
+        const response = await fetch(`${GDStudio}?types=url&source=netease&id=${id}&br=320`);
+        const payload = await parseJson(response) as { url?: unknown };
+        return httpsUrl(payload.url) ?? null;
     } catch (error) {
         console.warn(`[PublicSearch] ${platform} audio URL failed`, error);
         return null;
@@ -199,18 +195,15 @@ export const loadPublicLyricsState = async (song: SongResult): Promise<OnlineLyr
     if (lyricCache.has(cacheKey)) return lyricCache.get(cacheKey) ?? null;
     try {
         let lrc = '';
-        if (platform === 'kugou') {
-            if (!meta.publicLyricUrl) throw new Error('Kugou lyric URL missing');
+        if (platform === 'netease') {
+            const id = encodeURIComponent(String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id));
+            const response = await fetch(`${VKEYS}/v2/music/netease/lyric?id=${id}`);
+            const payload = await parseJson(response) as { data?: { lrc?: unknown; trans?: unknown } };
+            lrc = firstText(payload.data?.lrc) || firstText(payload.data?.trans);
+        } else {
+            if (!meta.publicLyricUrl) throw new Error('Meting lyric URL missing');
             const response = await fetch(meta.publicLyricUrl);
             lrc = await response.text();
-        } else {
-            const id = platform === 'netease'
-                ? encodeURIComponent(String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id))
-                : encodeURIComponent(String(song.id));
-            const response = await fetch(`${VKEYS}/v2/music/${platform === 'netease' ? 'netease' : 'tencent'}/lyric?id=${id}`);
-            const payload = await parseJson(response) as { data?: { lrc?: unknown; trans?: unknown } };
-            // QQ 的接口在部分歌曲上把正文放在 trans 里（lrc 为空串），有 lrc 时仍以 lrc 为准。
-            lrc = firstText(payload.data?.lrc) || firstText(payload.data?.trans);
         }
         if (!lrc.trim()) throw new Error('No lyric text');
         const lyrics = parseEnhancedLRC(lrc);

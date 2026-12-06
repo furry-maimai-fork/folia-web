@@ -35,10 +35,10 @@
 
 平台搜索与歌词依赖以下公开服务，均非本项目控制，可能限流、改字段或下线：
 
-- 网易云 / QQ 音乐：`api.vkeys.cn`（搜索、歌词、QQ 取链）、`music-api.gdstudio.xyz`（网易云取链）
-- 酷狗：`api.i-meto.com`（搜索、歌词；公开实例不提供播放地址）
+- 网易云：`api.vkeys.cn`（搜索、歌词）、`music-api.gdstudio.xyz`（取链）
+- QQ 音乐 / 酷狗：`musicapi.bixygames.com` 的初叶 Meting 接口（搜索、歌词、取链，`server=tencent` / `kugou`）
 
-因此酷狗结果目前只能看不能放；QQ 多数歌曲是试听片段；网易云部分歌曲取不到地址。
+因此 QQ 部分会员歌取不到地址；网易云部分歌曲取不到地址；酷狗现在可以直接播放。
 
 ## 本地开发与构建
 
