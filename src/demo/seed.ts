@@ -12,6 +12,7 @@ import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
 import { createFoliaPlaylist, getFoliaPlaylists } from '../services/foliaPlaylist/foliaPlaylistService';
 import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
 import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
+import { useHomeLayoutSettingsStore } from '../stores/useHomeLayoutSettingsStore';
 import { useDesktopSettingsStore } from '../stores/useDesktopSettingsStore';
 import { readStoredString, setStoredString } from '../stores/storagePrimitives';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
@@ -32,6 +33,7 @@ const writeStorage = (key: string, value: string) => {
 /** 上一版演示站强制写过的三个键：从那一版访问过的人，这一次回到默认首页与海报墙。 */
 const FORCED_STARTUP_KEYS = ['open_player_on_launch', 'playback_entry_view', 'lattice_wall_form'] as const;
 const DEFAULT_HOME_MIGRATION_KEY = 'folia_demo_home_defaults_v2';
+const ONLINE_HOME_TABS_MIGRATION_KEY = 'folia_demo_online_home_tabs_v1';
 
 const migrateForcedStartupDefaults = () => {
     try {
@@ -87,8 +89,20 @@ export const seedDemoPlayback = async (): Promise<void> => {
         // 存储不可用：运行时按默认值加载。
     }
 
-    // 纯静态站现在能登录网易云：恢复原版的在线首页页签（歌单 / 电台 / 专辑 / 探索），
-    // 首页默认也回到原版的在线组，而不是强制停在 Folia 页。
+    // 旧版演示站把四个在线页签强制关掉并存了 false。升级后一次性打开，之后尊重用户自己的开关；
+    // 不迁移的话，访问过旧版的人首页永远只有 Folia 与本地。
+    try {
+        if (localStorage.getItem(ONLINE_HOME_TABS_MIGRATION_KEY) === null) {
+            const homeLayout = useHomeLayoutSettingsStore.getState();
+            homeLayout.handleToggleHomeTabPlaylist(true);
+            homeLayout.handleToggleHomeTabRadio(true);
+            homeLayout.handleToggleHomeTabAlbums(true);
+            homeLayout.handleToggleHomeTabExplore(true);
+            localStorage.setItem(ONLINE_HOME_TABS_MIGRATION_KEY, '1');
+        }
+    } catch (error) {
+        console.warn('[Demo] could not restore the online home tabs', error);
+    }
 
     // 打开后先看到内置曲库：资料库停在 Folia 页签（网格与 Bravais 都支持），没有记录时才设置。
     try {
