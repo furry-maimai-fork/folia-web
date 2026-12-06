@@ -11,6 +11,7 @@ import { openOutsideLink } from '../../../../utils/system/outsideLink';
 import { FoundUpdateRow } from './FoundUpdateRow';
 import { ChinaDrivesRow } from './ChinaDrivesRow';
 import { iconLabel } from './iconLabel';
+import { useHiddenModeStore } from '../../../../stores/useHiddenModeStore';
 
 // src/components/modal/settings/pages/HelpPage.tsx
 // The 帮助 page, reached from the foot of the side list: two entry cards (the release notes, the
@@ -98,6 +99,23 @@ type HelpPageProps = {
 
 const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, onProjectLabelClick }) => {
     const { t } = useTranslation();
+    const versionClicks = React.useRef(0);
+    const versionTimer = React.useRef<number | null>(null);
+
+    const handleVersionClick = () => {
+        if (versionTimer.current !== null) window.clearTimeout(versionTimer.current);
+        versionClicks.current += 1;
+        if (versionClicks.current >= 10) {
+            versionClicks.current = 0;
+            versionTimer.current = null;
+            useHiddenModeStore.getState().unlock();
+            return;
+        }
+        versionTimer.current = window.setTimeout(() => {
+            versionClicks.current = 0;
+            versionTimer.current = null;
+        }, 1000);
+    };
 
     return (
         <>
@@ -154,7 +172,7 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                 <Row label={t('help.version')}>
                     {/* One piece of the row: a version too long for its line breaks inside itself and keeps the button beside it. */}
                     <span className="flex min-w-0 items-center gap-2">
-                        <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_INFO}</span>
+                        <span onClick={handleVersionClick} className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_INFO}</span>
                         <CopyButton text={VERSION_INFO} />
                     </span>
                 </Row>
