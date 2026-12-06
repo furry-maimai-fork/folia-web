@@ -1,21 +1,21 @@
 import type { OnlineLyricsState, SongResult, UnifiedSong } from '../types';
 import { parseEnhancedLRC } from '../utils/lyrics/parserCore';
+import { withNeteaseSession } from './neteaseSession';
 
 // src/search/publicSearch.ts
 // 纯静态站没有自己的音乐后端：搜索结果来自第三方公开接口。
-//   网易云：落月 API（api.vkeys.cn）搜索/歌词 + GDStudio 取播放地址（https）。
-//    QQ  ：初叶 Meting（musicapi.bixygames.com）搜索/歌词/取播放地址。
-//    酷狗：初叶 Meting（musicapi.bixygames.com）搜索/歌词/取播放地址。
-// 网易云没跟着换：Meting 的取链 302 到 music.126.net，那些响应没有 CORS 头，网页版的
-// <audio crossorigin> + WebAudio 放不出来（QQ / 酷狗的 CDN 有 CORS）。
+//   网易云：ncmapi（ncmapi.bixygames.com）搜索 / 歌词 / 取播放地址。
+//    QQ、酷狗：初叶 Meting（musicapi.bixygames.com）搜索 / 歌词 / 取播放地址。
+// 网易云走 ncmapi 而不是 Meting：Meting 的网易云取链 302 到 music.126.net，那个响应没有
+// CORS 头，网页版的 <audio crossorigin> + WebAudio 放不出来；ncmapi 返回的 CDN 地址带
+// Access-Control-Allow-Origin，能直接播。
 // 这些地址随时可能限流、改字段或下线；失败时搜索页显示空结果，播放给一条失败提示。
 
 export type PublicPlatform = 'netease' | 'qq' | 'kugou';
 
 export const PUBLIC_PLATFORMS: readonly PublicPlatform[] = ['netease', 'qq', 'kugou'];
 
-const VKEYS = 'https://api.vkeys.cn';
-const GDStudio = 'https://music-api.gdstudio.xyz/api.php';
+const NCM = 'https://ncmapi.bixygames.com';
 const METING = 'https://musicapi.bixygames.com/api';
 
 /** Meting 的 server 名（网易云不走这里）。 */
@@ -65,15 +65,39 @@ const artistsOf = (value: unknown) => firstText(value)
 
 type PublicSearchItem = Record<string, unknown>;
 
-const songFromNetease = (item: PublicSearchItem): UnifiedSong => {
-    const id = String(item.id ?? item.song_id ?? '');
-    const coverUrl = httpsUrl(item.cover ?? item.pic ?? item.album_pic);
+type NcmArtist = { id?: unknown; name?: unknown };
+
+type NcmSearchSong = {
+    id?: unknown;
+    name?: unknown;
+    artists?: NcmArtist[];
+    album?: { id?: unknown; name?: unknown };
+    duration?: unknown;
+};
+
+type NcmSongDetail = {
+    id?: unknown;
+    name?: unknown;
+    ar?: NcmArtist[];
+    al?: { id?: unknown; name?: unknown; picUrl?: unknown };
+    dt?: unknown;
+};
+
+const songFromNetease = (item: NcmSearchSong, detail?: NcmSongDetail): UnifiedSong => {
+    const id = String(item.id ?? detail?.id ?? '');
+    const artists = (detail?.ar ?? item.artists ?? [])
+        .map((artist, index) => ({ id: `public-artist-${String(artist.id ?? index)}`, name: firstText(artist.name) }))
+        .filter(artist => artist.name);
     return {
         id,
-        name: firstText(item.song ?? item.name ?? item.title),
-        artists: artistsOf(item.singer ?? item.artist ?? item.artists),
-        album: { id: String(item.album ?? ''), name: firstText(item.album), coverUrl },
-        durationMs: parseDurationMs(item.interval ?? item.duration),
+        name: firstText(item.name ?? detail?.name),
+        artists,
+        album: {
+            id: String(detail?.al?.id ?? item.album?.id ?? ''),
+            name: firstText(detail?.al?.name ?? item.album?.name),
+            coverUrl: httpsUrl(detail?.al?.picUrl),
+        },
+        durationMs: Number(detail?.dt ?? item.duration) || 0,
         sourceRef: { kind: 'online', providerId: 'netease', mediaId: id },
         publicPlatform: 'netease',
     } as UnifiedSong;
@@ -123,10 +147,26 @@ const dataArray = (payload: unknown): PublicSearchItem[] => {
     return Array.isArray(data) ? data as PublicSearchItem[] : [];
 };
 
+/** Covers and exact durations only exist on the detail route; one extra call per search. */
+const fetchNeteaseDetails = async (ids: readonly string[]): Promise<Map<string, NcmSongDetail>> => {
+    const details = new Map<string, NcmSongDetail>();
+    if (ids.length === 0) return details;
+    try {
+        const response = await fetch(withNeteaseSession(`${NCM}/song/detail?ids=${ids.map(encodeURIComponent).join(',')}`));
+        const payload = await parseJson(response) as { songs?: NcmSongDetail[] };
+        for (const item of payload.songs ?? []) details.set(String(item.id ?? ''), item);
+    } catch (error) {
+        console.warn('[PublicSearch] netease song detail failed', error);
+    }
+    return details;
+};
+
 const searchNetease = async (query: string): Promise<UnifiedSong[]> => {
-    const response = await fetch(`${VKEYS}/v2/music/netease?word=${encodeURIComponent(query)}`);
-    const payload = await parseJson(response);
-    return dataArray(payload).map(songFromNetease).filter(song => song.name);
+    const response = await fetch(withNeteaseSession(`${NCM}/search?keywords=${encodeURIComponent(query)}&limit=30`));
+    const payload = await parseJson(response) as { result?: { songs?: NcmSearchSong[] } };
+    const items = payload.result?.songs ?? [];
+    const details = await fetchNeteaseDetails(items.map(item => String(item.id ?? '')).filter(Boolean));
+    return items.map(item => songFromNetease(item, details.get(String(item.id ?? '')))).filter(song => song.name);
 };
 
 const searchMeting = async (platform: Exclude<PublicPlatform, 'netease'>, query: string): Promise<UnifiedSong[]> => {
@@ -163,50 +203,59 @@ const publicSongOf = (song: SongResult) => song as SongResult & {
     albumCoverFallback?: string;
 };
 
+/** NetEase's audio URL is short-lived (about 20 minutes), so it is fetched per play. */
+const resolveNeteaseAudioUrl = async (id: string): Promise<string | null> => {
+    const response = await fetch(withNeteaseSession(`${NCM}/song/url?id=${encodeURIComponent(id)}&br=320000`));
+    const payload = await parseJson(response) as { data?: Array<{ url?: unknown }> };
+    return httpsUrl(payload.data?.[0]?.url) ?? null;
+};
+
 /** The playable address of a public-platform song; null where the aggregator has none. */
 export const resolvePublicAudioUrl = async (song: SongResult): Promise<string | null> => {
     const meta = publicSongOf(song);
     const platform = meta.publicPlatform;
     if (!platform) return null;
     const mediaId = String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id);
-    if (platform !== 'netease') {
-        // Meting answers a 302 to the platform's CDN (QQ / Kugou send CORS headers).
-        return mediaId ? metingUrl(platform, 'url', mediaId) : null;
+    if (platform === 'netease') {
+        try {
+            return await resolveNeteaseAudioUrl(mediaId);
+        } catch (error) {
+            console.warn(`[PublicSearch] ${platform} audio URL failed`, error);
+            return null;
+        }
     }
-    try {
-        const id = encodeURIComponent(mediaId);
-        const response = await fetch(`${GDStudio}?types=url&source=netease&id=${id}&br=320`);
-        const payload = await parseJson(response) as { url?: unknown };
-        return httpsUrl(payload.url) ?? null;
-    } catch (error) {
-        console.warn(`[PublicSearch] ${platform} audio URL failed`, error);
-        return null;
-    }
+    // Meting answers a 302 to the platform's CDN (QQ / Kugou send CORS headers).
+    return mediaId ? metingUrl(platform, 'url', mediaId) : null;
 };
 
 const lyricCache = new Map<string, OnlineLyricsState | null>();
+
+const loadNeteaseLyrics = async (id: string): Promise<{ lrc: string; translation: string }> => {
+    const response = await fetch(withNeteaseSession(`${NCM}/lyric?id=${encodeURIComponent(id)}`));
+    const payload = await parseJson(response) as { lrc?: { lyric?: unknown }; tlyric?: { lyric?: unknown } };
+    return { lrc: firstText(payload.lrc?.lyric), translation: firstText(payload.tlyric?.lyric) };
+};
 
 /** The public platform's lyrics as an online override, so the app shows them without any provider. */
 export const loadPublicLyricsState = async (song: SongResult): Promise<OnlineLyricsState | null> => {
     const meta = publicSongOf(song);
     const platform = meta.publicPlatform;
     if (!platform) return null;
-    const cacheKey = `${platform}:${String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id)}`;
+    const mediaId = String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id);
+    const cacheKey = `${platform}:${mediaId}`;
     if (lyricCache.has(cacheKey)) return lyricCache.get(cacheKey) ?? null;
     try {
         let lrc = '';
+        let translation = '';
         if (platform === 'netease') {
-            const id = encodeURIComponent(String(song.sourceRef?.kind === 'online' ? song.sourceRef.mediaId : song.id));
-            const response = await fetch(`${VKEYS}/v2/music/netease/lyric?id=${id}`);
-            const payload = await parseJson(response) as { data?: { lrc?: unknown; trans?: unknown } };
-            lrc = firstText(payload.data?.lrc) || firstText(payload.data?.trans);
+            ({ lrc, translation } = await loadNeteaseLyrics(mediaId));
         } else {
             if (!meta.publicLyricUrl) throw new Error('Meting lyric URL missing');
             const response = await fetch(meta.publicLyricUrl);
             lrc = await response.text();
         }
         if (!lrc.trim()) throw new Error('No lyric text');
-        const lyrics = parseEnhancedLRC(lrc);
+        const lyrics = parseEnhancedLRC(lrc, translation);
         const state: OnlineLyricsState = {
             lyricsSource: 'online',
             hasOnlineOverride: true,

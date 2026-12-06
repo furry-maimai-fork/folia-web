@@ -2130,7 +2130,18 @@ export default {
     "kindPlaylist": "Playlist",
     "resultCount": "{{n}} ditemukan",
     "trackCount": "{{n}} lagu",
-    "playCount": "{{n}} kali diputar"
+    "playCount": "{{n}} kali diputar",
+    "neteaseLogin": "Masuk ke NetEase",
+    "neteaseLoginTitle": "Masuk ke NetEase Music",
+    "neteaseLoginScanHint": "Pindai dengan aplikasi NetEase Music",
+    "neteaseLoginLoading": "Membuat kode QR…",
+    "neteaseLoginWaiting": "Menunggu pindaian…",
+    "neteaseLoginScanned": "Sudah dipindai — konfirmasi di ponsel",
+    "neteaseLoginExpired": "Kode QR kedaluwarsa",
+    "neteaseLoginRefresh": "Kode QR baru",
+    "neteaseLoginFailed": "Gagal memuat kode QR. Coba lagi.",
+    "neteaseLogout": "Keluar",
+    "neteaseSignedIn": "Sudah masuk ke NetEase"
   },
   "personalFmMode": {
     "openPicker": "Ganti mode FM Pribadi",
