@@ -2130,18 +2130,7 @@ export default {
     "kindPlaylist": "Playlists",
     "resultCount": "{{n}} found",
     "trackCount": "{{n}} tracks",
-    "playCount": "{{n}} plays",
-    "neteaseLogin": "Sign in to NetEase",
-    "neteaseLoginTitle": "Sign in to NetEase Music",
-    "neteaseLoginScanHint": "Scan with the NetEase Music app",
-    "neteaseLoginLoading": "Creating the QR code…",
-    "neteaseLoginWaiting": "Waiting for the scan…",
-    "neteaseLoginScanned": "Scanned — confirm on your phone",
-    "neteaseLoginExpired": "The QR code expired",
-    "neteaseLoginRefresh": "New QR code",
-    "neteaseLoginFailed": "Could not load the QR code. Try again.",
-    "neteaseLogout": "Sign out",
-    "neteaseSignedIn": "Signed in to NetEase"
+    "playCount": "{{n}} plays"
   },
   "personalFmMode": {
     "openPicker": "Switch the Personal FM mode",

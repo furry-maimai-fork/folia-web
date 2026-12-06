@@ -240,7 +240,6 @@ export const STORAGE_KEYS = [
     'web:minimize_to_tray',
     'web:folia_web_mods_autoload_v1',
     'web:folia_web_mods_enabled',
-    'web:folia_web_netease_cookie',
     'web:mod_system_enabled',
     'web:navidrome_config',
     'web:navidrome_config_origin',

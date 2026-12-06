@@ -7,10 +7,13 @@ import { registerFoliumWebSource } from './foliumWebSource';
 // through the adapter like the desktop's mod (foliumWebSource.ts). Requests go to the platform's API deployment at the
 // address configured for it (none: requests fail as not configured).
 
-// The configured address. Unit tests set it on process.env (Vite's own env is fixed when a test file loads).
+// The configured address; the static build's demo points at the public ncmapi deployment
+// (ncmapi.bixygames.com, a NeteaseCloudMusicApi instance) when no VITE_NETEASE_API_BASE is given.
+// Unit tests set it on process.env (Vite's own env is fixed when a test file loads).
 const getWebApiBase = (): string => (
     (import.meta.env.MODE !== 'test' ? String(import.meta.env.VITE_NETEASE_API_BASE || '') : '')
     || (typeof process !== 'undefined' ? (process.env.VITE_NETEASE_API_BASE || '') : '')
+    || 'https://ncmapi.bixygames.com'
 );
 
 /** Registers the source on the web; hands back its host ids. */

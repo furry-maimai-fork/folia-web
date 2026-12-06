@@ -11,9 +11,7 @@ import { usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
 import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
 import { createFoliaPlaylist, getFoliaPlaylists } from '../services/foliaPlaylist/foliaPlaylistService';
 import { useFoliaPlaylistsStore } from '../stores/useFoliaPlaylistsStore';
-import { useSearchNavigationStore } from '../stores/useSearchNavigationStore';
 import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore';
-import { useHomeLayoutSettingsStore } from '../stores/useHomeLayoutSettingsStore';
 import { useDesktopSettingsStore } from '../stores/useDesktopSettingsStore';
 import { readStoredString, setStoredString } from '../stores/storagePrimitives';
 import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
@@ -89,28 +87,13 @@ export const seedDemoPlayback = async (): Promise<void> => {
         // 存储不可用：运行时按默认值加载。
     }
 
-    // 纯静态站没有在线账户：资料库首页去掉在线音源入口，只保留 Folia 与本地。
-    try {
-        const homeLayout = useHomeLayoutSettingsStore.getState();
-        homeLayout.handleToggleHomeTabPlaylist(false);
-        homeLayout.handleToggleHomeTabRadio(false);
-        homeLayout.handleToggleHomeTabAlbums(false);
-        homeLayout.handleToggleHomeTabExplore(false);
-        if (['playlist', 'radio', 'albums', 'explore'].includes(useSearchNavigationStore.getState().homeViewTab)) {
-            useSearchNavigationStore.getState().setHomeViewTab('folia');
-        }
-    } catch {
-        // 隐藏在线入口失败也不影响其它内容。
-    }
+    // 纯静态站现在能登录网易云：恢复原版的在线首页页签（歌单 / 电台 / 专辑 / 探索），
+    // 首页默认也回到原版的在线组，而不是强制停在 Folia 页。
 
     // 打开后先看到内置曲库：资料库停在 Folia 页签（网格与 Bravais 都支持），没有记录时才设置。
     try {
         if (localStorage.getItem('library_suite') === null) {
             useLibrarySuiteStore.getState().setSuite('grid');
-        }
-        if (localStorage.getItem('last_home_view_tab') === null) {
-            localStorage.setItem('last_home_view_tab', 'folia');
-            useSearchNavigationStore.setState({ homeViewTab: 'folia' });
         }
     } catch {
         // Storage unavailable: the default tab still shows the library.

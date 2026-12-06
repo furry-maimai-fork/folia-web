@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import { commandPinyinPlugin } from './dev/pinyin/commandPinyinPlugin.mjs';
 import { traditionalLocalePlugin } from './dev/i18n/traditionalLocalePlugin.mjs';
 import { webSourcePlugin } from './dev/sources/webSourcePlugin.mjs';
+import { toyTrimPlugin } from './dev/build/toyTrimPlugin.mjs';
 import { icuFoliaDataPlugin } from './dev/icuFolia/icuFoliaDataPlugin.mjs';
 import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
 import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride } from './dev/build/buildIdentity.mjs';
@@ -144,7 +145,22 @@ function devLyricProxyPlugin() {
   };
 }
 
+/** 只有 B站 Toy 的构建引入容器 SDK（window.toy）；桌面与普通网页构建不加载它。 */
+function toySdkPlugin() {
+  return {
+    name: 'folia-toy-sdk',
+    apply: 'build' as const,
+    transformIndexHtml(html: string) {
+      return html.replace(
+        '</head>',
+        '    <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>\n  </head>',
+      );
+    },
+  };
+}
+
 export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig> {
+  const toyBuild = _config.command === 'build' && process.env.FOLIA_TOY === 'true';
   let commitHash = '';
   if (process.env.VERCEL_GIT_COMMIT_SHA) {
     commitHash = process.env.VERCEL_GIT_COMMIT_SHA.substring(0, 7);
@@ -286,11 +302,12 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
     },
     plugins: [
+      ...(toyBuild ? [toyTrimPlugin(__dirname), toySdkPlugin()] : []),
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
       webSourcePlugin(),
-      icuFoliaDataPlugin(),
+      ...(toyBuild ? [] : [icuFoliaDataPlugin()]),
       nebbiaStrokesPlugin(),
       react(),
       ...(pwaDisabled ? [] : [VitePWA({

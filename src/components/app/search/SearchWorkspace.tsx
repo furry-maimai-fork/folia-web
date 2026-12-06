@@ -15,7 +15,6 @@ import {
 import SearchResultsList from './SearchResultsList';
 import SearchComposition from './SearchComposition';
 import SearchTabs, { useSearchSourceLabel } from './SearchTabs';
-import NeteaseLoginButton from './NeteaseLoginButton';
 import { useCollectionNavigationStore } from '../../../stores/useCollectionNavigationStore';
 import { useSearchSources } from './searchSources';
 import { collectToScratchpad } from '../../../stores/useScratchpadStore';
@@ -211,14 +210,11 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                             onSelectKind={kind => onSubmitSearch(searchSourceTab, kind)}
                         />
 
-                        <div className="flex items-center gap-4">
-                            <div className="search-meta flex-1">
-                                <span>{getSourceLabel(searchSourceTab)}</span>
-                                {!isSearching && resultCount > 0 && (
-                                    <span>{t('search.resultCount', { n: countLabel })}</span>
-                                )}
-                            </div>
-                            {searchSourceTab === 'netease' && <NeteaseLoginButton />}
+                        <div className="search-meta">
+                            <span>{getSourceLabel(searchSourceTab)}</span>
+                            {!isSearching && resultCount > 0 && (
+                                <span>{t('search.resultCount', { n: countLabel })}</span>
+                            )}
                         </div>
                     </header>
 

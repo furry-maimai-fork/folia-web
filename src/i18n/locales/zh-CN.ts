@@ -2130,18 +2130,7 @@ export default {
     "kindPlaylist": "歌单",
     "resultCount": "共 {{n}} 条",
     "trackCount": "{{n}} 首",
-    "playCount": "{{n}} 次播放",
-    "neteaseLogin": "登录网易云",
-    "neteaseLoginTitle": "登录网易云音乐",
-    "neteaseLoginScanHint": "用网易云音乐 App 扫码登录",
-    "neteaseLoginLoading": "正在生成二维码…",
-    "neteaseLoginWaiting": "等待扫码…",
-    "neteaseLoginScanned": "已扫码，请在手机上确认",
-    "neteaseLoginExpired": "二维码已过期",
-    "neteaseLoginRefresh": "刷新二维码",
-    "neteaseLoginFailed": "二维码加载失败，请重试",
-    "neteaseLogout": "退出登录",
-    "neteaseSignedIn": "已登录网易云"
+    "playCount": "{{n}} 次播放"
   },
   "personalFmMode": {
     "openPicker": "切换私人 FM 模式",
