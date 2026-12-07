@@ -2,7 +2,7 @@
 
 [在线体验](https://folia-ce.cn/) · 上游项目 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）
 
-这是 Folia v0.8.2 的纯静态改造版：应用现在由 B站 Toy 托管（`folia-ce.cn` 跳转到 https://www.bilibili.com/toy/foila/index.html），在线音源里只有网易云能登录（ncmapi），QQ / 酷狗匿名搜索。
+这是 Folia v0.8.2 的纯静态改造版：应用现在由 B站 Toy 托管，在线音源里只有网易云能登录（ncmapi），QQ / 酷狗匿名搜索。
 
 ## 这个版本做了什么
 
