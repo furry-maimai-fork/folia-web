@@ -179,6 +179,16 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "origin": "market"
     },
     {
+        "id": "go-code-lyrics",
+        "name": "Go Code Lyrics",
+        "version": "1.2.3",
+        "author": "Go Code Lyrics contributors",
+        "description": "A cinematic Go editor that types along with Folia's lyric clock.",
+        "permissions": [],
+        "experimental": [],
+        "origin": "market"
+    },
+    {
         "id": "lizi-001-particles",
         "name": "LIZI 001 粒子歌词",
         "version": "1.0.0",
@@ -401,7 +411,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "zichao",
         "name": "字潮 Word Tide",
-        "version": "1.1.0",
+        "version": "1.1.2",
         "author": "furry-maimai-fork",
         "description": "从 Muci 的「字潮」排版引擎提取的 Folium 歌词样式：逐词潮汐构图、16 种版式、双语翻译轨、背景残影、彗星光点、电影抽帧与热浪。",
         "permissions": [],
