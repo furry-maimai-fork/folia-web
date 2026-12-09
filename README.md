@@ -57,11 +57,19 @@ npx vite build && npx vite preview
 
 `FOLIA_BASE_PATH` 会写进所有资源地址；`FOLIA_PWA=off` 关闭 Service Worker 与 manifest 生成（演示站默认关闭）。子路径部署时把它改成 `/folia-web/` 即可。
 
+### B站 Toy 包
+
+应用现在通过 B站 Toy 发布。完整链路（构建参数、裁剪插件、SDK 注入、产物检查、验证与提交）见 [docs/toy-build.md](docs/toy-build.md)：
+
+```bash
+npm run build:toy   # 产出 dist-toy/ 与 toy-folia.zip
+```
+
+不要用 `npm run build` 产 Toy 包：那条是普通网页构建，资源是绝对路径且带 PWA。
+
 ## 部署
 
-仓库已带 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)：推 `main` 或手动触发即构建并发布到 GitHub Pages，自定义域名为 `folia-ce.cn`。
-
-仓库设置里把 **Settings → Pages → Build and deployment → Source** 选成 **GitHub Actions** 即可；站点地址是 `https://folia-ce.cn/`。
+GitHub Pages 现在只发布一张跳转页：`.github/workflows/deploy-pages.yml` 把 `folia-ce.cn` 指到 `https://www.bilibili.com/toy/foila/index.html`。应用本体按 [docs/toy-build.md](docs/toy-build.md) 打成 Toy 包，用 `toy` CLI 提交审核后由 B站 Toy 托管。
 
 ## 目录说明
 
@@ -69,6 +77,7 @@ npx vite build && npx vite preview
 - `src/search/publicSearch.ts`：第三方公开 API 的搜索、歌词与播放地址适配。
 - `public/demo/audio/`、`public/demo/covers/`：内置曲目的音频与封面。
 - `vite.config.ts`：`FOLIA_BASE_PATH`（部署基路径）与 `FOLIA_PWA`（关闭 PWA）两个构建开关。
+- `docs/toy-build.md`：B站 Toy 构建、打包、验证与提交的完整说明。
 
 ## 许可
 

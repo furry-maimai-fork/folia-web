@@ -20,6 +20,7 @@
     "dev:probe": "vite --open /dev-probe.html",
     "build": "npm run build:vercel-api && vite build",
     "build:vercel-api": "tsc -p api-ts/tsconfig.json",
+    "build:toy": "node dev/build/buildToy.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && node dev/sources/typecheck.mjs",
     "codemap": "node dev/mcp/ts-code-map/codemap.mjs",

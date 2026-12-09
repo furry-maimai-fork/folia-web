@@ -115,4 +115,6 @@ public/nebbia-strokes.json
 .workbuddy/
 dist-demo/
 dist-toy/
+dist-toy-*/
+toy-folia.zip
 bili-toy-folia.zip
