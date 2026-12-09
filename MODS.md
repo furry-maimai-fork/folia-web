@@ -14,7 +14,7 @@
 | 巨幕歌词动画 | `cinerama` | 1.0.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
 | 已发送 · iMessage 歌词 | `lizi-imessage-504` | 1.0.0 | LIZI | MIT | [woshi32s/folia-mod-lizi-imessage-504](https://github.com/woshi32s/folia-mod-lizi-imessage-504) |
 | 房间 | `room` | 1.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/room](https://github.com/furry-maimai-fork/room) |
-| 文闪 | `wenflash` | 1.1.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
+| 文闪 | `wenflash` | 2.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
 | 星潮·银河 Stardrift | `stardrift` | 1.39.0 | w0w1w2 | 未声明 | [w0w1w2/stardrift](https://github.com/w0w1w2/stardrift) |
 | 甜甜歌词 | `sweet-lyrics` | 2.4.0 | WJK | 未声明 | [zgp2686/sweet-lyrics](https://github.com/zgp2686/sweet-lyrics) |
 | 空白 Blank | `blank` | 1.0.2 | furry-maimai-fork | 未声明 | [furry-maimai-fork/blank](https://github.com/furry-maimai-fork/blank) |
@@ -63,7 +63,7 @@ Go Code Lyrics 用的是上游 PR [Sayge1/Go-code-lyrics#1](https://github.com/S
 | 名称 | 模组 id | 版本 | 作者 | 许可 | 仓库 |
 | --- | --- | --- | --- | --- | --- |
 | 活字印刷 Letterpress | `letterpress` | 1.1.8 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/letterpress](https://github.com/furry-maimai-fork/letterpress) |
-| 字潮 Word Tide | `zichao` | 1.1.2 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/zichao](https://github.com/furry-maimai-fork/zichao) |
+| 字潮 Word Tide | `zichao` | 1.5.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/zichao](https://github.com/furry-maimai-fork/zichao) |
 
 ## 没有内置的同类模组
 

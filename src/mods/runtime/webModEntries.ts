@@ -79,9 +79,9 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "wenflash",
         "name": "文闪",
-        "version": "1.1.0",
+        "version": "2.0.0",
         "author": "furry-maimai-fork",
-        "description": "链式排版歌词动画：逐字落位、入场闪烁、纯色块与镂空、关键词流光与辉光；1.1.0 降低闪烁与合成开销，镜头跟着正在唱的字走。",
+        "description": "与 Zilux2 同一套渲染引擎的「文闪」：整句链式排版、镜头跟唱、入场闪烁与纯色块/镂空、湿墨与印刷滤镜；Zilux2 文闪设置面板的参数全部搬入。背景默认半透明（露出宿主背景，保留黑边与镜头），可切完全透明；黑边可单独开关。",
         "permissions": [],
         "experimental": [],
         "origin": "market"
@@ -411,9 +411,9 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "zichao",
         "name": "字潮 Word Tide",
-        "version": "1.1.2",
+        "version": "1.5.0",
         "author": "furry-maimai-fork",
-        "description": "从 Muci 的「字潮」排版引擎提取的 Folium 歌词样式：逐词潮汐构图、16 种版式、双语翻译轨、背景残影、彗星光点、电影抽帧与热浪。",
+        "description": "Muci 的「字潮」歌词样式：直接用它的排版与导演脚本和 16 种逐词构图，字体跟随宿主主题，配上热浪、色散、LUT、颗粒与虚焦；背景交给 Folia 自己的封面，模组保持透明。",
         "permissions": [],
         "experimental": [],
         "origin": "local"
