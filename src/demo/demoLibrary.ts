@@ -59,12 +59,34 @@ export const demoCoverUrlOf = (song: SongResult): string | null => {
 
 const lyricsStateCache = new Map<string, OnlineLyricsState>();
 
+/** 示例歌词放在 public/demo/lyrics/<id>.lrc：不进 JS bundle，启动时按 BASE_URL 拉取再解析。 */
+export const preloadDemoLyrics = async (): Promise<void> => {
+    await Promise.all(DEMO_TRACKS.map(async track => {
+        if (lyricsStateCache.has(track.id)) return;
+        try {
+            const response = await fetch(`${import.meta.env.BASE_URL}demo/lyrics/${track.id}.lrc`);
+            if (!response.ok) return;
+            const lyrics = parseEnhancedLRC(await response.text());
+            lyricsStateCache.set(track.id, {
+                lyricsSource: 'online',
+                hasOnlineOverride: true,
+                onlineOverrideLyrics: lyrics,
+                matchedSongId: track.id,
+                matchedIsPureMusic: false,
+            });
+        } catch (error) {
+            console.warn('[Demo] Failed to load demo lyrics', error);
+        }
+    }));
+};
+
 /** The bundled lyrics as the online-lyrics state playback already understands: an online override, so nothing is searched for. */
 export const demoLyricsStateOf = (song: SongResult | null | undefined): OnlineLyricsState | null => {
     const track = demoTrackOf(song);
     if (!track) return null;
     const cached = lyricsStateCache.get(track.id);
     if (cached) return cached;
+    if (!track.lrc) return null;
     try {
         const lyrics = parseEnhancedLRC(track.lrc);
         const state: OnlineLyricsState = {

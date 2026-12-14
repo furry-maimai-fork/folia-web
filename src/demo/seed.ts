@@ -15,7 +15,7 @@ import { useLibrarySuiteStore } from '../library/core/suite/useLibrarySuiteStore
 import { useHomeLayoutSettingsStore } from '../stores/useHomeLayoutSettingsStore';
 import { useDesktopSettingsStore } from '../stores/useDesktopSettingsStore';
 import { readStoredString, setStoredString } from '../stores/storagePrimitives';
-import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf } from './demoLibrary';
+import { DEMO_SONGS, demoAudioUrlOf, demoLyricsOf, preloadDemoLyrics } from './demoLibrary';
 
 // src/demo/seed.ts
 // 启动时的内置曲库播种：把示例歌曲放进播放队列，并把首次打开的引导页标记为已看过。
@@ -61,6 +61,7 @@ const ensureRecommendedPlaylist = async () => {
 };
 
 export const seedDemoPlayback = async (): Promise<void> => {
+    await preloadDemoLyrics();
     if (typeof window === 'undefined') return;
 
     migrateForcedStartupDefaults();
