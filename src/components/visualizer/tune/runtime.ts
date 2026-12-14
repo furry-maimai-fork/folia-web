@@ -11,7 +11,7 @@ import { scenes, type SceneChoice, type TuneTuning } from './tuning';
 import { decorate } from './decorations';
 import { drawEffects } from './effects';
 import { display, type Palette } from './display';
-const TUNE_FONT_URL = `${import.meta.env.BASE_URL}tune/fusion-pixel-10px.fpx`;
+const TUNE_FONT_URL = `${import.meta.env.BASE_URL}tune/fusion-pixel-10px.woff2`;
 import { Grid } from './grid';
 import { keywordTones, type Tones } from './keywords';
 import { lyricLayer } from './lyricLayer';
@@ -331,4 +331,5 @@ export async function createRuntime(host: HTMLDivElement, song: Song, signal: Ab
         destroy,
     };
 }
+
 
