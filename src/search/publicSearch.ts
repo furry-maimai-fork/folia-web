@@ -1,4 +1,5 @@
 import type { OnlineLyricsState, SongResult, UnifiedSong } from '../types';
+import { useExternalPermissionStore } from '../stores/useExternalPermissionStore';
 import { parseEnhancedLRC } from '../utils/lyrics/parserCore';
 
 // src/search/publicSearch.ts
@@ -13,6 +14,18 @@ export type PublicPlatform = 'qq' | 'kugou';
 export const PUBLIC_PLATFORMS: readonly PublicPlatform[] = ['qq', 'kugou'];
 
 const METING = 'https://musicapi.bixygames.com/api';
+
+const fetchExternal = async (url: string, init?: RequestInit): Promise<Response> => {
+    const response = await fetch(url, init);
+    if (!response.ok) {
+        let body = '';
+        try { body = await response.clone().text(); } catch { /* ignore */ }
+        if (response.status === 401 || response.status === 403 || /权限|后台服务权限/.test(body)) {
+            useExternalPermissionStore.getState().deny();
+        }
+    }
+    return response;
+};
 
 /** Meting 的 server 名。 */
 const METING_SERVER: Record<PublicPlatform, string> = {
@@ -106,7 +119,7 @@ const dataArray = (payload: unknown): PublicSearchItem[] => {
 };
 
 const searchMeting = async (platform: PublicPlatform, query: string): Promise<UnifiedSong[]> => {
-    const response = await fetch(metingUrl(platform, 'search', query));
+    const response = await fetchExternal(metingUrl(platform, 'search', query));
     const payload = await parseJson(response);
     return dataArray(payload).map(item => songFromMeting(platform, item)).filter(song => song.name);
 };
@@ -160,7 +173,7 @@ export const loadPublicLyricsState = async (song: SongResult): Promise<OnlineLyr
     if (lyricCache.has(cacheKey)) return lyricCache.get(cacheKey) ?? null;
     try {
         if (!meta.publicLyricUrl) throw new Error('Meting lyric URL missing');
-        const response = await fetch(meta.publicLyricUrl);
+        const response = await fetchExternal(meta.publicLyricUrl);
         const lrc = await response.text();
         if (!lrc.trim()) throw new Error('No lyric text');
         const lyrics = parseEnhancedLRC(lrc);

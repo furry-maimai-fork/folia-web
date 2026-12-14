@@ -10,8 +10,9 @@ type HiddenModeState = {
 };
 
 export const useHiddenModeStore = create<HiddenModeState>((set) => ({
-    unlocked: isWebBuild ? getStoredBoolean(UNLOCK_KEY, false) : true,
+    unlocked: isWebBuild ? false : true,
     unlock: () => {
+        if (isWebBuild) return;
         setStoredBoolean(UNLOCK_KEY, true);
         set({ unlocked: true });
     },

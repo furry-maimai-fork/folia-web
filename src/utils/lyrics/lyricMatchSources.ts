@@ -29,6 +29,7 @@ import {
 export type { LyricMatchSearchTarget, LyricSourceAccess, LyricSourceLyrics };
 
 const AMLL_DB_SEARCH_PAGE_SIZE = 50;
+const IS_WEB_NO_AMLL = typeof window !== 'undefined' && !window.electron && import.meta.env.MODE !== 'test';
 const AMLL_DB_MAX_RESULTS = 20;
 const MATCH_WINDOW_SEARCH_LIMIT = 50;
 
@@ -136,6 +137,7 @@ export async function searchAmllDbLyricCandidates(
     query: string,
     target: LyricMatchSearchTarget,
 ): Promise<SongResult[]> {
+    if (IS_WEB_NO_AMLL) return [];
     for (const params of buildAmllDbSearchQueries(query)) {
         const items = await searchAmllDbSongs(params, AMLL_DB_SEARCH_PAGE_SIZE);
         // Not searched (a rate limit, a server error, the network): not "nothing there" (an empty list).
@@ -153,6 +155,7 @@ export async function searchAmllDbLyricCandidates(
 // The AMLL DB lyric of a candidate its search gave, with NetEase's chorus ranges when the lyric
 // was kept under a NetEase id and marks no chorus itself.
 async function fetchAmllDbCandidateLyrics(song: SongResult): Promise<LyricSourceLyrics | null> {
+    if (IS_WEB_NO_AMLL) return null;
     const platform = song.amllDbPlatform;
     if (!platform) {
         return null;

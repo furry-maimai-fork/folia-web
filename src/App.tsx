@@ -195,6 +195,7 @@ import { runTransportButtonAction, useTransportCommandRefs } from './components/
 import { useAccountReads } from './hooks/useAccountReads';
 import { useToyImmersiveStage } from './hooks/useToyImmersiveStage';
 import { useHiddenModeStore } from './stores/useHiddenModeStore';
+import { useExternalPermissionStore } from './stores/useExternalPermissionStore';
 import { useAudioOutputDevice } from './hooks/useAudioOutputDevice';
 import { useThemeQuickEditorContext } from './hooks/useThemeQuickEditorContext';
 import { usePlayerBottomBarOffset } from './hooks/usePlayerBottomBarOffset';
@@ -806,6 +807,7 @@ export default function App() {
     useAccountReads();
     useToyImmersiveStage();
     const hiddenModeUnlocked = useHiddenModeStore(state => state.unlocked);
+    const externalPermissionDenied = useExternalPermissionStore(state => state.denied);
     const {
         stageStatus,
         setStageStatus,
@@ -2976,6 +2978,11 @@ export default function App() {
             />
 
             <AppDialogs model={appDialogsModel} />
+            {externalPermissionDenied && (
+                <div role="alert" className="fixed inset-x-0 top-0 z-[9999] grid min-h-[52px] place-items-center bg-[#b3261e] px-4 py-2 text-center text-sm font-semibold leading-5 text-white shadow-lg">
+                    <div>权限不足<br />尚未拥有后台服务权限点，请联系管理员</div>
+                </div>
+            )}
             {hiddenModeUnlocked && <LoginHost account={accountController} />}
             {signOutDialog}
             <ReleaseNotesDialog

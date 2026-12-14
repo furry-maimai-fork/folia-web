@@ -207,7 +207,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       traditionalLocalePlugin(),
       // Toy 只带网易云作为内置音源：酷狗 / QQ 在网页端没有配置登录，留着只会变成点不动的行；
       // 它们的公开搜索仍走 src/search/publicSearch.ts，不依赖这里的 provider。
-      webSourcePlugin({ bundled: toyBuild ? 'netease' : process.env.FOLIA_BUNDLED_SOURCES }),
+      webSourcePlugin({ bundled: toyBuild ? '' : process.env.FOLIA_BUNDLED_SOURCES }),
       ...(toyBuild ? [] : [icuFoliaDataPlugin()]),
       nebbiaStrokesPlugin(),
       // Only the fallback platforms this build carries are bundled (virtual:folia-lyric-fallback-platforms).

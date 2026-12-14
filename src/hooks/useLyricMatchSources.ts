@@ -20,6 +20,7 @@ export const useLyricMatchSources = (): LyricMatchSources => {
     const { ready, routes } = useCrossSourceParticipants('lyrics');
     return useMemo(() => {
         const offered = new Set<LyricProviderSource>(ready);
+        if (typeof window !== 'undefined' && !window.electron && import.meta.env.MODE !== 'test') offered.delete('amll');
         PUBLIC_PLATFORMS.forEach(platform => offered.add(platform));
         const ordered = PREFERRED_ORDER.filter(source => offered.has(source));
         const rest = [...offered].filter(source => !PREFERRED_ORDER.includes(source));
