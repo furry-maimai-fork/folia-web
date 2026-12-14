@@ -1,140 +1,77 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
-</p>
+# Folia · 纯静态演示站
 
-<div align="center">
-<a href="https://trendshift.io/repositories/71740?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-71740" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/71740" alt="chthollyphile%2Ffolia-major | Trendshift" width="250" height="55"/></a>
+[在线体验](https://folia-ce.cn/) · 上游项目 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）
 
-# Folia
+这是 Folia v0.8.2 的纯静态改造版：应用现在由 B站 Toy 托管，在线音源里只有网易云能登录（ncmapi），QQ / 酷狗匿名搜索。
 
-Lyrics Reimagined // 辞曲新境
+## 这个版本做了什么
 
-简体中文 | [English](README.en.md)
+- **打开先看到内置曲库**：资料库首页保留内置的「推荐」歌单（4 首内置真实录音），在线组的页签（推荐 / 电台 / 专辑 / 探索）也恢复了原版；Bravais 墙面的 Folia 页签使用同一张歌单。
+- **搜索走平台音源**：网易云走 `ncmapi.bixygames.com`（搜索、歌词、取链、扫码登录），QQ 音乐 / 酷狗走初叶 Meting（酷狗能直接播，QQ 会员歌取不到地址）。
+- **歌词匹配支持多平台**：播放页的匹配歌词窗口提供网易云、QQ 音乐、酷狗、AMLLDB 四个来源。
+- **只有网易云登录**：原版的登录窗口和入口都回来了（首页的登录面板、右下角账号切换器、账号面板、命令面板的登录命令）。目前只有网易云的网页音源配好了后端（ncmapi 扫码登录），登录态是那家 API 的 cookie，存在本机 localStorage；QQ / 酷狗在网页端没有配置 API，登录窗口里会标「Web 端未配置 API」。
+- **Toy 沉浸式全屏**：进入播放页（歌词可视化舞台）时调用 B站 Toy JS SDK 的 `setContainerMode({ immersive: true })`，离开时恢复；普通浏览器里没有 `window.toy`，这一步什么也不做。
+- **内置歌曲是真实录音**：4 首可自由分发的真实录音（CC BY 4.0），真实歌名/专辑/歌词，歌词按音频对齐成增强 LRC；来源与署名见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+- **本地功能保留**：本地页签、导入音乐文件夹、本地歌词匹配等原功能不变。
+- **纯静态**：没有 `/api` 请求；第三方公开 API 由浏览器直连。PWA 在演示站关闭，避免旧 Service Worker 缓存导致发版后看不到新版本。
 
-[![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/chthollyphile/folia-major/releases)
-[![License](https://img.shields.io/github/license/chthollyphile/folia-major)](https://github.com/chthollyphile/folia-major/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/chthollyphile/folia-major/stargazers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chthollyphile/folia-major)
-[![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](CONTRIBUTORS.md)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
+其余界面、歌词动画、主题、设置都沿用 Folia 0.8.2。
 
-[获取方式](https://github.com/chthollyphile/folia-major#%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F)
-·
-[Vercel 部署](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
-·
-[使用指南](https://folia-site.cielaniska.top/guide/)
-·
-[技术说明](docs/technical.md)
+## 内置模组
 
-</div>
+站点随包内置了 41 个只注册歌词动画 / 背景的模组（来自 Folium 模组市场、本机 LIZI 形态，以及本机的活字印刷与字潮），默认全部加载；设置 → 高级 → 模组 里只有开关，不再提供导入、市场安装、更新或卸载。来源、作者与许可见 [MODS.md](MODS.md)。
 
-## 项目简介
+## 内置曲目
 
 Folia是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，支持酷狗、QQ 音乐、Navidrome 和本地音乐库，桌面端还支持波点音乐、YouTube Music 和 Spotify，并可经音源模组接入更多平台（网易云由第三方音源模组提供，可在模组市场安装），通过智能歌词匹配，AI生成配色主题，以及多种全屏歌词动画为用户提供独特的听歌体验。
 
-提供基于Electron的 windows/ macOS/ Linux 桌面端版本与基于 Node.js 的 Web 版本，支持多平台部署。
+四首均为 Josh Woodward 官网原始录音，CC BY 4.0；完整署名、原始链接与修改说明见 [ATTRIBUTION.md](ATTRIBUTION.md)。
 
-如果希望能够在移动设备上使用，或在浏览器上体验，可以选择[一键部署到 Vercel](https://folia-site.cielaniska.top/guide/deploy-vercel) 的 Web 版本，或自行部署到其他支持 Node.js 的平台。
+## 第三方接口说明
 
-## 快速下载
+平台搜索与歌词依赖以下公开服务，均非本项目控制，可能限流、改字段或下线：
 
-> [!TIP]
-> - **GitHub**：[Latest Release](https://github.com/chthollyphile/folia-major/releases/latest)，提供 Windows / macOS / Linux 全平台安装包。
-> - **网盘**：[夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) · [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia)（提取码 `flia`），适合国内网络，仅提供 Windows 与 Apple silicon 的正式版安装包。
->
-> 更多获取方式（Web 部署、Docker、AUR、Flatpak、移动端）见下方 [获取方式](#获取方式)。
+- 网易云：`ncmapi.bixygames.com`（搜索、歌词、取链、扫码登录）
+- QQ 音乐 / 酷狗：`musicapi.bixygames.com` 的初叶 Meting 接口（搜索、歌词、取链，`server=tencent` / `kugou`）
 
-## 展示
+因此 QQ 会员歌取不到地址；网易云未登录时只给免费歌，登录后按账号的会员权限取链；酷狗现在可以直接播放。
 
-![visualizer](./img/visualizer.png)
+## 本地开发与构建
 
-### 在线体验（社区版）
+需要 Node.js 24+。
 
-在浏览器里直接试用：[folia-ce.cn](https://folia-ce.cn/)
+```bash
+npm ci
+npm run dev
 
 > [!NOTE]
 > 这是社区部署的演示站，仅供体验，部署来源为 [furry-maimai-fork/folia-web](https://github.com/furry-maimai-fork/folia-web)。它包含社区作者自己的改动，与官方 Web 版并不完全一致；使用中遇到问题请反馈到该社区仓库。长期使用建议下载桌面版或自行部署。
 
-### 演示视频
+`FOLIA_BASE_PATH` 会写进所有资源地址；`FOLIA_PWA=off` 关闭 Service Worker 与 manifest 生成（演示站默认关闭）。子路径部署时把它改成 `/folia-web/` 即可。
 
-https://github.com/user-attachments/assets/af806cf1-f67f-4b88-b2e7-57db507e9e81
+### B站 Toy 包
 
-https://github.com/user-attachments/assets/fd27f4f0-64b9-4c57-8c3b-10df767f934b
+应用现在通过 B站 Toy 发布。完整链路（构建参数、裁剪插件、SDK 注入、产物检查、验证与提交）见 [docs/toy-build.md](docs/toy-build.md)：
 
-https://github.com/user-attachments/assets/704f195a-2194-434b-86e8-8f36290e5cc4
+```bash
+npm run build:toy   # 产出 dist-toy/ 与 toy-folia.zip
+```
 
-### 部分主题预览
+不要用 `npm run build` 产 Toy 包：那条是普通网页构建，资源是绝对路径且带 PWA。
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-fume.png" alt="Fume 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-lumi.png" alt="Lumi 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>浮名</strong></td>
-    <td align="center"><strong>流光</strong></td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-cad.png" alt="Cad 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-pat.png" alt="Pat 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>心象</strong></td>
-    <td align="center"><strong>云阶</strong></td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-cappella.jpg" alt="群唱 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-tilt.png" alt="Tilt 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>群唱</strong></td>
-    <td align="center"><strong>倾诉</strong></td>
-  </tr>
-    <tr>
-    <td width="50%">
-      <img src="./img/preview-diorama.png" alt="镜台 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-pendolo.png" alt="时计 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>镜台</strong></td>
-    <td align="center"><strong>时计</strong></td>
-  </tr>
-</table>
+## 部署
 
-不同的歌词动画具有不同的排版氛围和可调参数，让全屏歌词拥有如同文字PV般的丰富视觉效果，同时又能兼顾响应式布局，自动适配不同窗口尺寸。
+GitHub Pages 现在只发布一张跳转页：`.github/workflows/deploy-pages.yml` 把 `folia-ce.cn` 指到 `https://www.bilibili.com/toy/foila/index.html`。应用本体按 [docs/toy-build.md](docs/toy-build.md) 打成 Toy 包，用 `toy` CLI 提交审核后由 B站 Toy 托管。
 
-## 核心能力
+## 目录说明
 
-| 模块 | 说明 |
-| --- | --- |
-| 在线搜索与播放 | 搜索歌曲、歌手或专辑后即可播放，并自动加载相关封面与歌词。 |
-| 本地音乐支持 | 可导入本地音频文件，在本地安全保存索引信息，不上传文件内容。详细用法见 [本地音乐库管理](docs/local-library-management.md)。 |
-| 智能歌词匹配 | 本地歌曲可自动匹配在线歌词与封面，也支持手动修正匹配结果。 |
-| 本地歌词文件识别 | 自动加载同目录同名 `.lrc`、`.vtt`、`.ttml`、`.qrc`、`.yrc`、`.krc` 歌词文件，或歌词文件内嵌 LRC 歌词。适配 LDDC 生成的增强型逐字歌词格式。 |
-| Now Playing 接入 | 支持通过本机 [Now Playing](https://github.com/Widdit/now-playing-service/) 服务接入外部播放器的歌曲、时间轴与歌词信息，并驱动 Folia 的舞台视图与全屏歌词渲染。 |
-| AI 主题生成 | 基于歌曲情绪与歌词内容生成沉浸式背景与视觉参数。 |
-| 多端体验 | 提供 Web 部署方式，同时支持桌面端打包分发。 |
-| 模组系统 | 桌面版可通过 Folium 模组添加歌词动画、背景、播放页图层、命令、音源等；模组市场就在「设置 → 模组」里，安装、更新、卸载都在应用内完成。详见 [模组系统](#模组系统folium-2)。 |
+- `src/demo/`：内置曲目数据、首页推荐歌单的播种。
+- `src/search/publicSearch.ts`：第三方公开 API 的搜索、歌词与播放地址适配。
+- `public/demo/audio/`、`public/demo/covers/`：内置曲目的音频与封面。
+- `vite.config.ts`：`FOLIA_BASE_PATH`（部署基路径）与 `FOLIA_PWA`（关闭 PWA）两个构建开关。
+- `docs/toy-build.md`：B站 Toy 构建、打包、验证与提交的完整说明。
 
-## 获取方式
+## 许可
 
 桌面版内置前后端运行环境，适合希望即装即用的用户。
 

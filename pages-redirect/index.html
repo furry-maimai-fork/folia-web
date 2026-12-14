@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Folia</title>
+    <meta http-equiv="refresh" content="0; url=https://www.bilibili.com/toy/foila/index.html" />
+    <link rel="canonical" href="https://www.bilibili.com/toy/foila/index.html" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #09090b;
+        color: #e5e5e5;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: #c4b5fd;
+      }
+    </style>
+    <script>
+      // GitHub Pages 没有服务端跳转：根页面直接 replace 到 B 站玩具，query 和 hash 一起带过去。
+      (function () {
+        var target = 'https://www.bilibili.com/toy/foila/index.html';
+        location.replace(target + location.search + location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <p>Folia 已迁移到 B 站玩具。</p>
+      <p><a href="https://www.bilibili.com/toy/foila/index.html">https://www.bilibili.com/toy/foila/index.html</a></p>
+    </main>
+  </body>
+</html>

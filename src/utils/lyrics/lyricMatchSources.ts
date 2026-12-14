@@ -7,6 +7,7 @@ import { fetchAmllDbLyrics, getAmllDbMusicIds, searchAmllDbSongs } from './provi
 import { buildAmllDbSearchQueries, toAmllDbSongResults } from './amllDbCandidates';
 import { applyChorusRangesByTime, type ChorusRange } from './chorusEffects';
 import { hasRenderableLyrics } from './validity';
+import { isPublicPlatform, loadPublicLyricsState, searchPublicSongsCached } from '../../search/publicSearch';
 import {
     getLyricSourceFallback,
     getLyricSourceFallbackAccess,
@@ -224,6 +225,9 @@ export async function searchLyricMatchResults(
     query: string,
     target: LyricMatchSearchTarget,
 ): Promise<LyricMatchSearchResults> {
+    if (isPublicPlatform(source)) {
+        return { songs: sortByMatchScore(await searchPublicSongsCached(source, query), target) };
+    }
     const access = getLyricSourceAccess(source);
     const songs = await access.search(query, MATCH_WINDOW_SEARCH_LIMIT, target);
     const near = access.artistAliases && target.artist.trim()
@@ -239,6 +243,14 @@ export async function fetchLyricsForMatchSource(
     source: LyricProviderSource,
     selectedResult: SongResult,
 ): Promise<LyricMatchFetchResult | null> {
+    if (isPublicPlatform(source)) {
+        const state = await loadPublicLyricsState(selectedResult);
+        if (!state?.onlineOverrideLyrics) return null;
+        return {
+            lyrics: hasRenderableLyrics(state.onlineOverrideLyrics) ? state.onlineOverrideLyrics : null,
+            isPureMusic: false,
+        };
+    }
     const result = await getLyricSourceAccess(source).fetch(selectedResult, { chorusRanges: [] });
     if (!result) return null;
     return {

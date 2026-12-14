@@ -28,6 +28,8 @@ import { isNavidromeEnabled } from './services/navidromeService';
 import { setNavidromeEnabledState } from './stores/useLibraryStore';
 import { installUiZoom } from './services/uiZoomRuntime';
 import { isMainAppSurface, isObsBrowserSourceSurface, isPerfCheckSurface, isRemoteControlSurface, obsSourceKind } from './utils/appSurface';
+import { seedDemoPlayback } from './demo/seed';
+import { initWebMods } from './mods/runtime/webMods';
 // 副作用 import：store 在模块加载时就把 `<html data-reduce-motion>` 写好并保持同步。放在 bootstrap
 // 而不是 App 里，是因为下面按 URL 挂的根不止 App —— 远程控制窗口的进度辉光也读这个属性。
 import './stores/useMotionSettingsStore';
@@ -154,9 +156,23 @@ void Promise.allSettled([bootFolium(), bootNavidrome(), externalWebSourcesUp])
         if (folium.status === 'rejected') console.error('[Bootstrap] Folium boot failed:', folium.reason);
         if (navidrome.status === 'rejected') console.warn('[Navidrome] Server preset boot failed:', navidrome.reason);
     })
-    .finally(() => {
+    .finally(async () => {
         // Not in the performance check's window: the cover migration it may start writes through a
         // first-party channel (the main window runs it).
         if (!isPerfCheckSurface) initializeLocalCoverRuntime();
+        // The bundled tracks and the recommended playlist are what this build opens on: seeded before
+        // the first render so the home tab already shows the built-in songs.
+        await seedDemoPlayback();
         renderApp();
+        // 纯静态站的动画 / 背景模组在首屏之后加载：37 个客户端不抢首屏的 JS。再等页面空闲一点
+        // 才开始，慢网络下用户先看到主界面；模组随后注册，设置页和已保存的样式会自动接上。
+        if (isMainApp) {
+            const startWebMods = () => {
+                void initWebMods().catch((error: unknown) => {
+                    console.warn('[WebMods] startup failed; the app runs without them', error);
+                });
+            };
+            // 固定延时而不是 requestIdleCallback：后台标签页 / 无头环境里 idle 回调可能一直不触发。
+            setTimeout(startWebMods, 2000);
+        }
     });

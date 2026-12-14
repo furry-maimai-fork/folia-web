@@ -142,9 +142,11 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     </div>
                 </div>
 
-                <span className="hidden shrink-0 font-mono text-xs opacity-40 sm:block">
-                    {formatDuration(metadata.durationMs)}
-                </span>
+                {metadata.durationMs > 0 && (
+                    <span className="hidden shrink-0 font-mono text-xs opacity-40 sm:block">
+                        {formatDuration(metadata.durationMs)}
+                    </span>
+                )}
                 {/* 行尾的三颗与队列那颗一样，宽屏上悬停或键盘聚焦这一行才出现（search.css 的 .search-row-action）。 */}
                 {!isUnavailable && onCollectTrack && (
                     <button

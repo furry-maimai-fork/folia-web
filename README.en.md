@@ -1,64 +1,57 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
-</p>
+# Folia · Static Demo
 
-<div align="center">
-<a href="https://trendshift.io/repositories/71740?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-71740" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/71740" alt="chthollyphile%2Ffolia-major | Trendshift" width="250" height="55"/></a>
+[Live demo](https://folia-ce.cn/) · Upstream [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) (AGPL-3.0)
 
-# Folia
+A pure-static build of Folia v0.8.2, served by GitHub Pages at folia-ce.cn. No own server, no sign-in.
 
-Lyrics Reimagined // 辞曲新境
+## What this build does
 
-[简体中文](README.md) | English
+- **Opens on the built-in library**: the library home starts on the grid's Folia tab with an auto-created “推荐” playlist holding the four bundled recordings; the Bravais wall's Folia tab uses the same playlist.
+- **Search defaults to NetEase**: the home search box opens on NetEase, with QQ Music, Kugou and Recommended available as other sources. The platforms are queried through third-party public APIs; NetEase/QQ play when an address is returned, Kugou is search-only on the public instance.
+- **Lyric matching covers several platforms**: the match-lyrics window offers NetEase, QQ Music, Kugou and AMLLDB.
+- **No sign-in**: the login window, account entries, startup account reads and platform login requests are gone. Platforms are used anonymously for search only.
+- **Bundled songs are real recordings**: four freely distributable CC BY 4.0 recordings with their real titles, albums and lyrics, aligned to the audio as enhanced LRC — see [ATTRIBUTION.md](ATTRIBUTION.md).
+- **Local library is untouched**: the Local tab, folder import and local lyric matching keep working as upstream.
+- **Pure static**: no `/api` calls of its own; the third-party APIs are hit directly by the browser. PWA is off on the demo site so deploys are visible immediately.
 
-[![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/chthollyphile/folia-major/releases)
-[![License](https://img.shields.io/github/license/chthollyphile/folia-major)](https://github.com/chthollyphile/folia-major/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/chthollyphile/folia-major/stargazers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chthollyphile/folia-major)
-[![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
-[![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](CONTRIBUTORS.md)
+Everything else — interface, lyric visualisers, themes, settings — is Folia 0.8.2.
 
-[Get Folia](#get-folia)
-·
-[Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
-·
-[User Guide](https://folia-site.cielaniska.top/guide/)
-·
-[Technical Notes](docs/technical.md)
+## Bundled mods
 
-</div>
+The site ships 37 lyric-visualizer / background mods from the Folium mod market and the local LIZI stages and loads all of them by default. Settings → Advanced → Mods only keeps the switches; there is no import, market install, update or uninstall. Sources, authors and licences are in [MODS.md](MODS.md).
 
-## About
+## Bundled tracks
 
 Folia is an online music player built around full-screen, immersive lyrics. It supports Kugou, QQ Music, Navidrome, and local music libraries; the desktop app also supports Bodian Music, YouTube Music, and Spotify, and source mods add more platforms (NetEase Cloud Music comes from a third-party source mod in the mod market). Smart lyric matching, AI-generated color themes, and a range of full-screen lyric animations make listening feel different.
 
-Folia ships as an Electron desktop app for Windows, macOS, and Linux, and as a Node.js web app you can deploy to many platforms.
+All four are original recordings from Josh Woodward's site, CC BY 4.0; full attribution and modification notes are in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-To use Folia on a phone or in a browser, [deploy the web app to Vercel in one click](https://folia-site.cielaniska.top/guide/deploy-vercel), or deploy it yourself to any platform that runs Node.js.
+## Third-party endpoints
 
-## Quick download
+Platform search and lyrics depend on public services this project does not control and that may rate-limit, change fields or disappear:
 
-> [!TIP]
-> - **GitHub**: [Latest Release](https://github.com/chthollyphile/folia-major/releases/latest) has installers for Windows, macOS, and Linux.
-> - **Cloud drives** (faster in mainland China): [Quark](https://pan.quark.cn/s/6e4c6fa3bc6f) · [Baidu](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) (code `flia`). Stable installers for Windows and Apple silicon only.
->
-> For other options (web deployment, Docker, AUR, Flatpak, mobile), see [Get Folia](#get-folia) below.
+- NetEase / QQ Music: `api.vkeys.cn` (search, lyrics, QQ stream URL), `music-api.gdstudio.xyz` (NetEase stream URL)
+- Kugou: `api.i-meto.com` (search, lyrics; the public instance has no stream URL)
 
-## Showcase
+So Kugou results are browse-only, QQ is often a preview clip, and some NetEase songs have no address.
 
-![visualizer](./img/visualizer.png)
+## Build
 
-### Try it online (community build)
+Requires Node.js 24+.
 
-Try Folia in your browser: [folia.tangbot.xyz](https://folia.tangbot.xyz/)
+```bash
+npm ci
+npm run dev
 
-> [!NOTE]
-> This is a community-hosted demo, for trying Folia out only. It is deployed from [maimai993/folia-sonnet](https://github.com/maimai993/folia-sonnet) and includes the community author's own changes, so it is not identical to the official web version. Please report any issues to that community repository. For everyday use, download the desktop app or deploy your own instance.
+# Custom-domain deployment (site root)
+FOLIA_BASE_PATH=/ FOLIA_PWA=off npx vite build
+# Local root preview
+npx vite build && npx vite preview
+```
 
-### Demo videos
+`FOLIA_BASE_PATH` prefixes every asset URL; `FOLIA_PWA=off` skips the service worker and manifest. Use `/folia-web/` instead for a project-site deployment.
 
-https://github.com/user-attachments/assets/af806cf1-f67f-4b88-b2e7-57db507e9e81
+## Deploy
 
 https://github.com/user-attachments/assets/fd27f4f0-64b9-4c57-8c3b-10df767f934b
 
@@ -263,4 +256,4 @@ Folia uses the [Apple Music-like Lyrics TTML word-by-word lyrics database](https
 
 ## License
 
-Folia is open source under the `AGPL-3.0` license.
+AGPL-3.0, same as upstream (see [LICENSE](LICENSE)). The bundled recordings keep their own licences, listed in [ATTRIBUTION.md](ATTRIBUTION.md).

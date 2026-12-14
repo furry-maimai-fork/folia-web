@@ -10,6 +10,7 @@ import { nebbiaStrokesPlugin } from './dev/nebbia/nebbiaStrokesPlugin.mjs';
 import { normalizeBuildCommit, resolveBuildKind, resolveBuildRepo, resolveDevBuildKindOverride } from './dev/build/buildIdentity.mjs';
 import { lyricFallbackPlatformsPlugin, lyricFallbackStampPlugin, resolveLyricFallbackPlatforms } from './dev/build/lyricFallbackPlatforms.mjs';
 import { devLyricProxyPlugin } from './dev/lyricRelay/devLyricProxyPlugin.mjs';
+import { toyTrimPlugin } from './dev/build/toyTrimPlugin.mjs';
 import { LYRIC_FALLBACK_PLATFORMS } from './shared/lyricRelay.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'child_process';
@@ -18,6 +19,31 @@ import fs from 'fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const claudeFolder = path.join(__dirname, '.claude');
+
+/** 部署基路径：GitHub Pages 项目页是 /<repo>/，根目录部署留空；./ 给需要随包移动的静态页（Bilibili Toy）。 */
+const normalizeWebBase = (value: string | undefined): string => {
+  const raw = (value ?? '').trim();
+  if (!raw || raw === '/') return '/';
+  if (raw === './' || raw === '.' || raw === 'relative') return './';
+  return `/${raw.replace(/^\/+|\/+$/g, '')}/`;
+};
+
+/** 纯静态演示站可以不要 PWA：FOLIA_PWA=off 时产物里没有 sw.js 与 manifest 注册。 */
+const pwaDisabled = ['off', '0', 'false'].includes(String(process.env.FOLIA_PWA ?? '').toLowerCase());
+
+/** 只有 B站 Toy 的构建引入容器 SDK（window.toy）；桌面与普通网页构建不加载它。 */
+function toySdkPlugin() {
+  return {
+    name: 'folia-toy-sdk',
+    apply: 'build' as const,
+    transformIndexHtml(html: string) {
+      return html.replace(
+        '</head>',
+        '    <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>\n  </head>',
+      );
+    },
+  };
+}
 
 // The watcher hands its ignore functions native paths, with either separator; path.relative
 // compares them case-insensitively on Windows.
@@ -99,8 +125,10 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
     .digest('hex')
     .slice(0, 12)}`;
 
+  const toyBuild = _config.command === 'build' && process.env.FOLIA_TOY === 'true';
+
   return {
-    base: process.env.ELECTRON === 'true' ? './' : '/',
+    base: process.env.ELECTRON === 'true' ? './' : normalizeWebBase(process.env.FOLIA_BASE_PATH),
     worker: {
       format: 'es'
     },
@@ -173,18 +201,19 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
     },
     plugins: [
+      ...(toyBuild ? [toyTrimPlugin(__dirname), toySdkPlugin()] : []),
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
       webSourcePlugin(),
-      icuFoliaDataPlugin(),
+      ...(toyBuild ? [] : [icuFoliaDataPlugin()]),
       nebbiaStrokesPlugin(),
       // Only the fallback platforms this build carries are bundled (virtual:folia-lyric-fallback-platforms).
       lyricFallbackPlatformsPlugin({ platforms: lyricFallbackPlatforms }),
       // The desktop build leaves the fallback's list in dist/, for the installer's to be checked against.
       ...(process.env.ELECTRON === 'true' ? [lyricFallbackStampPlugin(lyricFallbackPlatforms)] : []),
       react(),
-      VitePWA({
+      ...(pwaDisabled ? [] : [VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg'],
         devOptions: {
@@ -235,7 +264,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
             }
           ]
         }
-      })
+      })])
     ],
     define: {
       '__COMMIT_HASH__': JSON.stringify(commitHash + commitSuffix),

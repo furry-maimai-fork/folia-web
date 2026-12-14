@@ -39,6 +39,7 @@ import HomeNoticePanel from './HomeNoticePanel';
 import FoliaGrid3DView from './FoliaGrid3DView';
 import { buildOnlineGridTabs, OnlineGridTabsRow } from './OnlineGridTabs';
 import { openSettings } from '../../../../stores/useSettingsModalStore';
+import { useHiddenModeStore } from '../../../../stores/useHiddenModeStore';
 import { useUpdateIndicator } from '../../../../hooks/useUpdateIndicator';
 import { useIsBottomLayoutCompact } from '../../../../stores/useBottomDockStore';
 
@@ -178,6 +179,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const activeProviderLabel = online.providerLabel;
     const activeUser = online.user;
     const activeAccountView = online.accountView;
+    const unlocked = useHiddenModeStore(state => state.unlocked);
     const activeProviderNeedsRelogin = online.needsRelogin;
     const onlineList = useLibraryHomeOnline(homeResources, homeSources);
     const homeActions = homeResources.actions;
@@ -876,8 +878,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         <Loader2 className="animate-spin opacity-30" size={28} />
                     </div>
                 ) : isOnlineTab && activeAccountView === 'guest' ? (
-                    // One button: it opens the sign-in window, where the platform is chosen.
-                    <HomeLoginPanel account={account} />
+                    unlocked && <HomeLoginPanel account={account} />
                 ) : homeViewTab === 'explore' ? (
                     online.canUseExplore && (
                         <ExploreSurface
@@ -956,8 +957,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                 )}
             </div>
 
-            {/* The active account and the way back to the player; the sign-in window opens from it. */}
-            <SwitcherPill account={account} onBackToPlayer={onBackToPlayer} />
+            {unlocked && <SwitcherPill account={account} onBackToPlayer={onBackToPlayer} />}
 
         </div>
     );

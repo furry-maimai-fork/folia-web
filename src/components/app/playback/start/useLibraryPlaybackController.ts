@@ -47,6 +47,8 @@ import { lyricsBeforeRules } from '../../../../utils/lyrics/lyricLineRules';
 import { wholeQueueWritesSoFar } from '../../../../services/wholeQueueWrites';
 import { PlayerState } from '../../../../types';
 import type { LyricData, LocalSong, OnlineLyricsState, QueueAddBehavior, SongResult, StatusMessage } from '../../../../types';
+import { demoLyricsOf, isDemoSong } from '../../../../demo/demoLibrary';
+import { isPublicSong, loadPublicLyricsState } from '../../../../search/publicSearch';
 import type { AudioQualityPreference, MediaId, ProviderCollection } from '../../../../types/onlineMusic';
 import type { PlaybackSnapshot, PlaybackNavigationOptions } from '../../../../types/appPlayback';
 import { getNavidromeMatchCacheKey, type NavidromeMatchData, type NavidromeSong } from '../../../../types/navidrome';
@@ -503,6 +505,12 @@ export function useLibraryPlaybackController({
         onlineSong: SongResult,
         fallbackLyrics: LyricData | null = lyrics
     ): Promise<LyricData | null> => {
+        // 内置示例曲目：歌词随曲目一起编译进来，不读缓存也不问平台。
+        if (isDemoSong(onlineSong)) return demoLyricsOf(onlineSong);
+        if (isPublicSong(onlineSong)) {
+            const state = await loadPublicLyricsState(onlineSong);
+            return state?.onlineOverrideLyrics ?? null;
+        }
         const cachedLyrics = await readCachedPlaybackLyrics(onlineSong);
         if (cachedLyrics) return cachedLyrics;
 

@@ -21,6 +21,7 @@ import { getLocalLibraryAvailability } from '../../../services/localLibraryAvail
 import { getPersonalFmSelectionLabel } from '../../../services/onlineMusic/fmModes';
 import { builtinSourcesSettled } from '../../../services/onlineMusic/sourceReadiness';
 import { useLibraryAccountProviders } from '../account/useLibraryAccount';
+import { useHiddenModeStore } from '../../../stores/useHiddenModeStore';
 
 // src/library/core/home/useLibraryHomeSources.ts
 // 首页的来源与页签：当前页（搜索导航 store 持有）、当前在线来源（provider、账户、能力）、
@@ -74,14 +75,18 @@ export const useLibraryHomeSources = ({
         setTab: state.setHomeViewTab,
     })));
     const tab = storedTab === 'folia' && !folia ? rememberedOnlineTab : storedTab;
+    const unlocked = useHiddenModeStore(state => state.unlocked);
     const visibility = useHomeLayoutSettingsStore(useShallow(state => ({
         folia: folia && state.showHomeTabFolia,
-        playlist: state.showHomeTabPlaylist,
-        radio: state.showHomeTabRadio,
-        explore: state.showHomeTabExplore,
-        albums: state.showHomeTabAlbums,
+        playlist: unlocked && state.showHomeTabPlaylist,
+        radio: unlocked && state.showHomeTabRadio,
+        explore: unlocked && state.showHomeTabExplore,
+        albums: unlocked && state.showHomeTabAlbums,
         local: state.showHomeTabLocal,
     })));
+    const effectiveTab: HomeViewTab = !unlocked && isOnlineHomeTab(tab)
+        ? (folia && visibility.folia ? 'folia' : 'local')
+        : tab;
     // The FM card doubles as the mode readout: the card is the only place the current mode shows
     // up outside the player, and the picker can change it while this grid stays mounted.
     const { providers, activeProviderId: providerId } = useLibraryAccountProviders(account);
@@ -130,8 +135,8 @@ export const useLibraryHomeSources = ({
     const noSources = sourcesSettled && providers.length === 0;
     const onlineLabel = noSources ? t('home.onlineGroup') : online.providerLabel;
     const groups = useMemo(
-        () => resolveHomeGroups({ tabs, active: tab, onlineLabel, rememberedOnlineTab }),
-        [onlineLabel, rememberedOnlineTab, tab, tabs],
+        () => resolveHomeGroups({ tabs, active: effectiveTab, onlineLabel, rememberedOnlineTab }),
+        [onlineLabel, rememberedOnlineTab, effectiveTab, tabs],
     );
 
     const personalFmModeLabel = online.hasPersonalFmModes
@@ -139,13 +144,13 @@ export const useLibraryHomeSources = ({
         : '';
 
     return {
-        tab,
+        tab: effectiveTab,
         setTab,
-        isOnlineTab: isOnlineHomeTab(tab),
+        isOnlineTab: isOnlineHomeTab(effectiveTab),
         online,
         tabs,
         groups,
-        group: homeGroupOfTab(tab),
+        group: homeGroupOfTab(effectiveTab),
         noOnlineSources: noSources,
         personalFmModeLabel,
     };

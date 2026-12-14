@@ -8,9 +8,18 @@ import { getLyricSource, getPlatformLyricSource, isLyricProviderSource } from '.
 // is shown the same way (a missing entry keeps its stored name; this is only what is shown for it).
 const UNNAMED_CHOICE_SOURCE: LyricProviderSource = 'netease';
 
+/** 平台歌词源的兜底名字：纯静态站的这些平台没有注册成歌词来源，但窗口里仍要显示名字。 */
+const PLATFORM_LABEL_KEYS: Partial<Record<LyricProviderSource, string>> = {
+    netease: 'lyricProvider.netease',
+    qq: 'lyricProvider.qq',
+    kugou: 'lyricProvider.kugou',
+};
+
 const getSourceName = (source: LyricProviderSource | undefined): string => {
     const entry = getLyricSource(isLyricProviderSource(source) ? source : UNNAMED_CHOICE_SOURCE);
-    return entry ? i18n.t(entry.labelKey) : '';
+    if (entry) return i18n.t(entry.labelKey);
+    const key = source ? PLATFORM_LABEL_KEYS[source] : undefined;
+    return key ? i18n.t(key) : '';
 };
 
 export const getAmllDbPlatformLabel = (platform?: AmllDbPlatform | null): string => (

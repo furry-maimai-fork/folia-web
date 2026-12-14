@@ -25,6 +25,7 @@ import BravaisSeamAccountSwitcher from './BravaisSeamAccountSwitcher';
 import BravaisSeamHomeTools, { homePageLayout } from './BravaisSeamHomeTools';
 import { abbreviateSeamTabLabel, abbreviateSeamTabLabels } from './bravaisSeamTabLabels';
 import { useBravaisSeamTabsFit } from './useBravaisSeamTabsFit';
+import { useHiddenModeStore } from '../../../stores/useHiddenModeStore';
 import { BravaisSeamFlipText, useBravaisSeamFade } from './BravaisSeamFlip';
 import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion, BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER } from './bravaisSeamMotion';
@@ -297,6 +298,7 @@ const BravaisSeamHome: React.FC<{
     const { t } = useTranslation();
     const { seam } = layer;
     const home = seam.home;
+    const unlocked = useHiddenModeStore(state => state.unlocked);
     const tabs = seam.tabs ?? [];
     const sections = home?.sections && home.sections.length > 0 ? home.sections : null;
     const shortcuts = home?.shortcuts && home.shortcuts.length > 0 ? home.shortcuts : null;
@@ -416,7 +418,7 @@ const BravaisSeamHome: React.FC<{
                 </button>
             )}
             {/* fb4：账户入口贴在工具格正上方（不在中段），平台列表从它往上弹出、盖在导航区上。 */}
-            {home?.account && <BravaisSeamAccountSlot account={home.account} compact={compact} />}
+            {unlocked && home?.account && <BravaisSeamAccountSlot account={home.account} compact={compact} />}
             {home && (
                 <BravaisSeamHomeTools home={home} compact={compact} onExpand={expand}
                     menuShortcuts={shortcuts && !shortcutsInColumn ? shortcuts : null} onOpenShortcut={openShortcut}

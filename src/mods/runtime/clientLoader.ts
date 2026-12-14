@@ -282,8 +282,14 @@ const activate = async (mod: ModRuntimeInfo, url: string, context: FoliumContext
  * Brings the active clients in line with `mods`: tears down clients whose mod
  * vanished, got disabled or changed code (new URL), then activates the rest in
  * mod-id order. Per-mod failures only affect that mod.
+ * `parallel` starts the standard clients together (the static web build's 37
+ * bundled rendering mods), instead of one after another.
  */
-export const reconcileFoliumClients = (mods: ModRuntimeInfo[], context: FoliumContextKind): Promise<void> => {
+export const reconcileFoliumClients = (
+    mods: ModRuntimeInfo[],
+    context: FoliumContextKind,
+    options?: { parallel?: boolean },
+): Promise<void> => {
     // The list itself, as it arrives and before the queue gets to it: what it says is enabled is what the
     // user chose, whether or not that mod's client has started (yet) here.
     if (context === 'main') {
@@ -322,8 +328,13 @@ export const reconcileFoliumClients = (mods: ModRuntimeInfo[], context: FoliumCo
             sourceGroupReported = true;
             markSourceClientsSettled();
         }
-        for (const mod of pending.filter((candidate) => !isFoliumSourceMod(candidate))) {
-            await activate(mod, mod.clientUrl as string, context);
+        const rest = pending.filter((candidate) => !isFoliumSourceMod(candidate));
+        if (options?.parallel) {
+            await Promise.all(rest.map((mod) => activate(mod, mod.clientUrl as string, context)));
+        } else {
+            for (const mod of rest) {
+                await activate(mod, mod.clientUrl as string, context);
+            }
         }
     };
     queue = queue.then(run, run);

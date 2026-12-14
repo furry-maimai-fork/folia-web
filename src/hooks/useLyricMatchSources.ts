@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import type { LyricProviderSource } from '../types';
 import type { CrossSourceRoute } from '../services/onlineMusic/crossSource';
 import { useCrossSourceParticipants } from './useCrossSourceParticipants';
+import { PUBLIC_PLATFORMS } from '../search/publicSearch';
 
 // src/hooks/useLyricMatchSources.ts
 // The lyric sources on offer now: the tabs of the match dialogs and the choices of the priority
@@ -12,7 +14,15 @@ export interface LyricMatchSources {
     routes: Record<string, CrossSourceRoute>;
 }
 
+const PREFERRED_ORDER: readonly LyricProviderSource[] = ['netease', 'qq', 'kugou', 'amll'];
+
 export const useLyricMatchSources = (): LyricMatchSources => {
     const { ready, routes } = useCrossSourceParticipants('lyrics');
-    return { sources: ready, routes };
+    return useMemo(() => {
+        const offered = new Set<LyricProviderSource>(ready);
+        PUBLIC_PLATFORMS.forEach(platform => offered.add(platform));
+        const ordered = PREFERRED_ORDER.filter(source => offered.has(source));
+        const rest = [...offered].filter(source => !PREFERRED_ORDER.includes(source));
+        return { sources: [...ordered, ...rest], routes };
+    }, [ready, routes]);
 };

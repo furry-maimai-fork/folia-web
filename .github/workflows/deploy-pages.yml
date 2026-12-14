@@ -1,0 +1,66 @@
+name: Deploy static site to Pages
+
+# GitHub Pages 现在只发布一个跳转页：站点已迁到 B 站玩具
+# （https://www.bilibili.com/toy/foila/index.html），不再在这里构建 Vite 产物。
+# 触发：推 main 或手动。PR 上只跑 CI，不发布。
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages 的部署串行化：后一次发布等前一次结束，避免互相覆盖。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Pages artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v6
+
+      # 只发布跳转页，跳过 npm install 与 Vite 构建，部署从几分钟降到几秒。
+      - name: Assemble the redirect site
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp pages-redirect/index.html dist/index.html
+          cp public/CNAME dist/CNAME
+
+      - name: Check the build
+        run: |
+          test -f dist/index.html
+          test -f dist/CNAME
+          grep -q "https://www.bilibili.com/toy/foila/index.html" dist/index.html
+          echo "pages redirect to the Bilibili Toy ok"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

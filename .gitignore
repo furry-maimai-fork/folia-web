@@ -113,3 +113,8 @@ public/nebbia-strokes.json
 .coven/
 # ignore workbuddy
 .workbuddy/
+dist-demo/
+dist-toy/
+dist-toy-*/
+toy-folia.zip
+bili-toy-folia.zip

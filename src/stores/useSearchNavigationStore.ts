@@ -16,6 +16,8 @@ import type {
 import { isLocalPlaybackSong, isNavidromePlaybackSong } from '../utils/appPlaybackGuards';
 import { sanitizeSearchHistory, withSearchHistoryQuery, withoutSearchHistoryQuery } from '../utils/searchHistory';
 import { getStoredString, readStoredString, setStoredString } from './storagePrimitives';
+import { DEMO_SONGS } from '../demo/demoLibrary';
+import { isPublicPlatform, searchPublicSongsCached } from '../search/publicSearch';
 
 const LAST_HOME_VIEW_TAB_KEY = 'last_home_view_tab';
 /** 在线组上次停在哪一页（首页两级页签：从别的组回到在线组时回到它）。 */
@@ -23,7 +25,7 @@ const LAST_HOME_ONLINE_TAB_KEY = 'last_home_online_tab';
 /** 搜索历史：字符串数组的 JSON，最近的在前。列表的规则（去重、淘汰）在 utils/searchHistory.ts。 */
 const SEARCH_HISTORY_KEY = 'folia_search_history_v1';
 const DEFAULT_SEARCH_LIMIT = 30;
-export type SearchSource = OnlineProviderId | 'local' | 'navidrome';
+export type SearchSource = OnlineProviderId | 'local' | 'navidrome' | 'demo';
 export type SearchReturnView = 'home' | 'player';
 /** 搜什么：单曲、专辑或歌单。在线平台搜得到几种问 omni.getProviderSearchKinds，本地与 Navidrome 三种都有。 */
 export type SearchKind = OmniSearchKind;
@@ -133,6 +135,7 @@ const getSearchCacheKey = (query: string, sourceTab: SearchSource, kind: SearchK
 /** 这个来源能搜的种类：在线平台问 omni，本地与 Navidrome 单曲、专辑、歌单都有。单曲总在第一个。 */
 export const getSearchKinds = (sourceTab: SearchSource): SearchKind[] => {
     if (sourceTab === 'local' || sourceTab === 'navidrome') return ['song', 'album', 'playlist'];
+    if (sourceTab === 'demo' || isPublicPlatform(sourceTab)) return ['song'];
     const kinds = omni.getProviderSearchKinds(sourceTab);
     return kinds.includes('song') ? kinds : ['song', ...kinds];
 };
@@ -156,6 +159,7 @@ export const resolveSearchSource = (
     if (tab === 'local' || tab === 'navidrome') {
         return tab;
     }
+    if (tab === 'demo') return 'demo';
     if (tab === UNSET_SEARCH_SOURCE) return activeProviderId;
     if (tab !== 'playlist' && tab !== 'albums' && tab !== 'radio' && tab !== 'explore' && tab !== 'folia') return tab as OnlineProviderId;
     return activeProviderId;
@@ -362,6 +366,25 @@ const totalOf = (result: SearchExecutionResult): number | null => (
     typeof result.total === 'number' && Number.isFinite(result.total) && result.total >= 0 ? result.total : null
 );
 
+/** 内置示例曲库的本地搜索：按歌名/歌手/专辑匹配，结果点开就走 demo 播放链路。 */
+const searchDemoSongs = (query: string, limit: number, offset: number): SearchExecutionResult => {
+    const lowerQuery = query.toLowerCase();
+    const matches = DEMO_SONGS.filter(song => (
+        [song.name, ...song.artists.map(artist => artist.name), song.album?.name ?? '']
+            .join(' ')
+            .toLowerCase()
+            .includes(lowerQuery)
+    ));
+    const page = matches.slice(offset, offset + limit);
+    return {
+        results: page.map(song => ({ ...song, sourceRef: song.sourceRef! } as UnifiedSong)),
+        collections: [],
+        hasMore: offset + page.length < matches.length,
+        nextOffset: offset + page.length,
+        total: matches.length,
+    };
+};
+
 const executeSearch = async (
     query: string,
     sourceTab: SearchSource,
@@ -370,6 +393,20 @@ const executeSearch = async (
     limit: number,
     deps: SearchExecutorDeps
 ): Promise<SearchExecutionResult> => {
+    if (sourceTab === 'demo') {
+        return searchDemoSongs(query, limit, offset);
+    }
+    if (isPublicPlatform(sourceTab)) {
+        const all = await searchPublicSongsCached(sourceTab, query);
+        const page = all.slice(offset, offset + limit);
+        return {
+            results: page,
+            collections: [],
+            hasMore: offset + page.length < all.length,
+            nextOffset: offset + page.length,
+            total: all.length,
+        };
+    }
     if (sourceTab === 'local') {
         return kind === 'song'
             ? searchLocalSongs(deps, query, limit, offset)
@@ -539,7 +576,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
         if (!sourceTab) return false;
         // An online source that is not registered (no platform at all, or the chosen one missing for now) is not
         // searched: there is nothing to ask, and nothing to show but the empty state (Folium 2.0 plan §7).
-        if (sourceTab !== 'local' && sourceTab !== 'navidrome' && !omni.getProviderSummaries().some(provider => provider.providerId === sourceTab)) {
+        if (sourceTab !== 'local' && sourceTab !== 'navidrome' && sourceTab !== 'demo' && !isPublicPlatform(sourceTab) && !omni.getProviderSummaries().some(provider => provider.providerId === sourceTab)) {
             console.info(`[SearchStore] ${sourceTab} is not registered; the search is not sent`);
             return false;
         }

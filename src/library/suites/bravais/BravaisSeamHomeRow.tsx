@@ -16,6 +16,7 @@ import BravaisSeamFilterField from './BravaisSeamFilterField';
 import { useBravaisUiStore } from './bravaisUiStore';
 import { openBravaisFilter } from './useBravaisSeamFilter';
 import { useBravaisSeamRowFit } from './useBravaisSeamRowFit';
+import { useHiddenModeStore } from '../../../stores/useHiddenModeStore';
 import './bravaisHome.css';
 import './bravaisSeamRow.css';
 
@@ -95,6 +96,7 @@ const BravaisSeamHomeRow: React.FC<{
     const navRef = useRef<HTMLDivElement>(null);
     const accountRef = useRef<HTMLDivElement>(null);
     const measureRef = useRef<HTMLDivElement>(null);
+    const unlocked = useHiddenModeStore(state => state.unlocked);
     const fit = useBravaisSeamRowFit({ rowRef, navRef, accountRef, measureRef, pageCells: home ? homePageLayout(home, compact).cells : 0 });
     const short = fit.level === 'short';
     const titled = !compact && fit.level === 'titled';
@@ -184,7 +186,7 @@ const BravaisSeamHomeRow: React.FC<{
                     <ListFilter aria-hidden />
                 </button>
             )}
-            {home?.account && (
+            {unlocked && home?.account && (
                 <div ref={accountRef} className="bravais-seam-row-account">
                     <BravaisSeamAccountSlot account={home.account} compact={compact || fit.accountCompact} />
                 </div>
@@ -206,7 +208,7 @@ const BravaisSeamHomeRow: React.FC<{
                 {measureNav('untitled', { title: false, jumps: true, abbreviated: false })}
                 {measureNav('no-shortcuts', { title: false, jumps: false, abbreviated: false })}
                 {measureNav('short', { title: false, jumps: false, abbreviated: true })}
-                {home?.account && (
+                {unlocked && home?.account && (
                     <>
                         <div data-bravais-row-measure="account-full"><BravaisSeamAccountSwitcher account={home.account} compact={compact} measure /></div>
                         <div data-bravais-row-measure="account-compact"><BravaisSeamAccountSwitcher account={home.account} compact measure /></div>

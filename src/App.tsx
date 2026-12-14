@@ -193,6 +193,8 @@ import { usePlaybackRuntimeRefs } from './components/app/playback/usePlaybackRun
 import { useElectronWindowChrome } from './hooks/useElectronWindowChrome';
 import { runTransportButtonAction, useTransportCommandRefs } from './components/app/playback/bridges/useTransportCommandRefs';
 import { useAccountReads } from './hooks/useAccountReads';
+import { useToyImmersiveStage } from './hooks/useToyImmersiveStage';
+import { useHiddenModeStore } from './stores/useHiddenModeStore';
 import { useAudioOutputDevice } from './hooks/useAudioOutputDevice';
 import { useThemeQuickEditorContext } from './hooks/useThemeQuickEditorContext';
 import { usePlayerBottomBarOffset } from './hooks/usePlayerBottomBarOffset';
@@ -802,6 +804,8 @@ export default function App() {
         [activeProviderId],
     );
     useAccountReads();
+    useToyImmersiveStage();
+    const hiddenModeUnlocked = useHiddenModeStore(state => state.unlocked);
     const {
         stageStatus,
         setStageStatus,
@@ -2972,8 +2976,7 @@ export default function App() {
             />
 
             <AppDialogs model={appDialogsModel} />
-            {/* 登录窗口挂在最外层：每个资料库界面（网格、Bravais、文本）都用 openLoginWindow 打开同一个窗口。 */}
-            <LoginHost account={accountController} />
+            {hiddenModeUnlocked && <LoginHost account={accountController} />}
             {signOutDialog}
             <ReleaseNotesDialog
                 isOpen={startupExperience.isReleaseNotesOpen}
