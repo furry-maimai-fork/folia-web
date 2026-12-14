@@ -8,6 +8,7 @@ import { getNavidromeConfig } from '../../../services/navidromeService';
 import { useOnlineProviderAccountStore } from '../../../stores/useOnlineProviderAccountStore';
 import { useLibraryStore } from '../../../stores/useLibraryStore';
 import { getSourceDeclaration } from '../../../services/onlineMusic/sourceDeclarations';
+import { PUBLIC_PLATFORMS } from '../../../search/publicSearch';
 
 // src/components/app/search/searchSources.ts
 // 搜索页列出哪些来源：当前在线平台，加上已经登录的、不需要登录的在线平台；本地曲库里有歌才列本地，Navidrome
@@ -37,9 +38,12 @@ export const resolveSearchSources = ({
     // 搜索页要能试每一个能搜的平台，不要求先登录：登录只影响歌单/收藏等账户能力，不影响匿名搜索。
     const searchable = providers.filter(provider => canSearch(provider.providerId));
     const others = searchable.filter(provider => provider.providerId !== activeProviderId);
+    // 没有注册 provider 的平台（网页版只用 Meting 的 QQ / 酷狗）也列为来源：搜索与歌词走 publicSearch。
+    const publicSources = PUBLIC_PLATFORMS.filter(platform => !searchable.some(provider => provider.providerId === platform));
     return [
         ...(searchable.some(provider => provider.providerId === activeProviderId) ? [activeProviderId] : []),
         ...others.map(provider => provider.providerId),
+        ...publicSources,
         'demo' as const,
         ...(hasLocalSongs ? ['local' as const] : []),
         ...(navidromeReady ? ['navidrome' as const] : []),
