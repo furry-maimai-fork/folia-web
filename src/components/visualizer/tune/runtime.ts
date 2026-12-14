@@ -1,4 +1,4 @@
-import { BEAT_EFFECT_IDS } from '../../../services/beatFx/beatEffects';
+﻿import { BEAT_EFFECT_IDS } from '../../../services/beatFx/beatEffects';
 import { getBeatEffectStrength, getBeatFxEvents, getBeatFxHeard, isBeatEffectPlaying, isBeatFxReady } from '../../../services/beatFx/beatFxLive';
 import type { Line, Theme } from '../../../types';
 import { parseColorChannels } from '../../../utils/colorMix';
@@ -11,7 +11,7 @@ import { scenes, type SceneChoice, type TuneTuning } from './tuning';
 import { decorate } from './decorations';
 import { drawEffects } from './effects';
 import { display, type Palette } from './display';
-import fontUrl from './fonts/fusion-pixel-10px.fpx?url';
+import fontBase64 from './fonts/fusion-pixel-10px.base64';
 import { Grid } from './grid';
 import { keywordTones, type Tones } from './keywords';
 import { lyricLayer } from './lyricLayer';
@@ -78,10 +78,8 @@ export function canvasGlyphs(): GlyphFallback {
 
 
 export async function createRuntime(host: HTMLDivElement, song: Song, signal: AbortSignal, read: () => RuntimeProps) {
-    const [pixi, bytes] = await Promise.all([loadPixi(), fetch(fontUrl, { signal }).then((response) => {
-        if (!response.ok) throw new Error(`Tune: font ${response.status}`);
-        return response.arrayBuffer();
-    })]);
+    const fontBytes = Uint8Array.from(atob(fontBase64), char => char.charCodeAt(0)).buffer as ArrayBuffer;
+    const [pixi, bytes] = await Promise.all([loadPixi(), Promise.resolve(fontBytes)]);
     const font = pixelFont(bytes, canvasGlyphs());
     const resolution = Math.min(2, window.devicePixelRatio || 1);
     const options = { backgroundAlpha: 0, antialias: false, useBackBuffer: false, powerPreference: 'high-performance', resolution, autoDensity: false } as const;
@@ -331,3 +329,4 @@ export async function createRuntime(host: HTMLDivElement, song: Song, signal: Ab
         destroy,
     };
 }
+
