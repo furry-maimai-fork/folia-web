@@ -11,6 +11,13 @@
 - 对上游只加了一个方法：`web/src/ui/flowScene.ts` 的返回值多了 `setTextureResolution(value)`，
   内部只调用 `runtime.setTuning({ ...tuning(), textureResolution })` + `renderOnce()`，让清晰度能原地改，
   不重建 Pixi（Zilux2 的 `temperaRuntime.setTuning` 本来就是原地 resize）。其余文件未改。
+- **不碰宿主的 localStorage**：`build/vite.wenflash.config.ts` 里的 `wenflash-sandbox` 插件把引擎源码里的
+  `localStorage` 全部替换成 `globalThis.__wenflashLocalStorage`，由 `build/wenflashStorageShim.ts`
+  （入口第一条 import，求值早于任何引擎模块）装一个只在舞台生命周期内的内存实现。Zilux2 用它存
+  `zilux2.flowSettings` / `overlapSettings` / `wenflash.entry` / `flowRotation.v1` / `perf` 这些本机偏好，
+  模组不需要持久化它们，所以不写宿主存储、也不申请 `filesystem.data`。
+- 同一个插件在构建时清空 Pixi 默认的 Basis / KTX 转码器 CDN 地址（`cdn.jsdelivr.net/npm/pixi.js/transcoders/…`）：
+  文闪不加载这两种纹理，产物里不应留下可被触发的远程脚本地址。
 - 依赖：`pixi.js@8.22.0`、`@chenglou/pretext@1.0.0` 已经内联进这个文件，模组运行时不加载任何裸模块。
 
 ## 重新构建
@@ -19,9 +26,10 @@
 git clone https://github.com/KaFuuChino2006/Zilux2
 cd Zilux2/web
 pnpm install --frozen-lockfile
-# 把 build/ 里的两个文件放到 web/ 下：
-#   build/wenflashEngineEntry.ts  -> web/src/wenflashEngineEntry.ts
-#   build/vite.wenflash.config.ts -> web/vite.wenflash.config.ts
+# 把 build/ 里的三个文件放到 web/ 下：
+#   build/wenflashEngineEntry.ts   -> web/src/wenflashEngineEntry.ts
+#   build/wenflashStorageShim.ts   -> web/src/wenflashStorageShim.ts
+#   build/vite.wenflash.config.ts  -> web/vite.wenflash.config.ts
 pnpm exec vite build --config vite.wenflash.config.ts
 # 产物在 web/dist-wenflash/wenflash-engine.js，拷回本目录：
 #   wenflash-engine.js

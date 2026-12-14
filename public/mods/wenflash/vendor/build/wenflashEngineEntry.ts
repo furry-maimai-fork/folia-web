@@ -5,6 +5,8 @@
  * 场景仍然走 Zilux2 自己的 Tempera glyphsOnly 管线，画面与 Zilux2 内一致。
  * seed 只用来让同一份预览/截图可复现；不传时保持 Zilux2 的随机行为。
  */
+// 必须是第一条：引擎模块在求值时就会读 localStorage，这里先把内存实现装好。
+import './wenflashStorageShim';
 import { createWenflashScene } from './ui/overlapScene';
 import {
     currentWenflashSettings,

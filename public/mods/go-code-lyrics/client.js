@@ -1,4 +1,4 @@
-// src/timing/timeline.ts
+// Go-code-lyrics/src/timing/timeline.ts
 var graphemes = new Intl.Segmenter(void 0, { granularity: "grapheme" });
 var lexical = new Intl.Segmenter(void 0, { granularity: "word" });
 var splitGlyphs = (text) => Array.from(graphemes.segment(text), (item) => item.segment);
@@ -102,7 +102,7 @@ function revealed(line, t) {
   return line.untimed ? line.glyphs.length : upperBound(line.times, t, (n) => n);
 }
 
-// src/folium/credits.ts
+// Go-code-lyrics/src/folium/credits.ts
 var creditLabel = /^(?:作[词詞曲]|编曲|編曲|編詞|演唱|歌手|制作人|製作人|混音|母带|母帶|翻译|翻譯|翻訳|歌詞(?:提供|制作|校對|來源|翻訳)|歌词(?:贡献者|提供|制作|校对|来源|来自)|翻译贡献者|lyrics(?:\s+by)?|composed\s+by|arranged\s+by|lrc\s+by|перевод|слова|музыка)\s*[:：]\s*\S/iu;
 var rights = /^(?:版权所有|版權所有|未经许可|未经授权|未經授權|未经许可不得翻唱|all rights reserved)(?:[\s:：,.，。]|$)/iu;
 function isCredit(line) {
@@ -152,7 +152,7 @@ function duplicateAlternates(lines) {
   return hidden;
 }
 
-// src/folium/lyricLanguage.ts
+// Go-code-lyrics/src/folium/lyricLanguage.ts
 var eastAsian = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}]/u;
 var letter = /\p{Letter}/u;
 function lineScript(text) {
@@ -286,7 +286,7 @@ function unmarkedTranslations(lines, mode) {
   return hidden;
 }
 
-// src/settings.ts
+// Go-code-lyrics/src/settings.ts
 var defaults = {
   theme: "olive",
   font: "jetbrains",
@@ -410,7 +410,7 @@ function readSettings(values) {
   }));
 }
 
-// src/go/creative.ts
+// Go-code-lyrics/src/go/creative.ts
 var mark = (text, role = "punctuation") => ({ text, role });
 function styleLyric(glyphs, pattern, escape) {
   const parts = glyphs.map((text) => ({ before: [], text, role: "variable", after: [] }));
@@ -530,7 +530,7 @@ function styleLyric(glyphs, pattern, escape) {
   }
 }
 
-// src/go/document.ts
+// Go-code-lyrics/src/go/document.ts
 var keywords = new Set("package import func type struct var const range for return if else go defer select case chan switch default map break continue nil".split(" "));
 var types = new Set(["string", "Section", "bool"]);
 function highlight(code) {
@@ -667,7 +667,7 @@ function compose(lines, options, seed) {
   return { rows: options.boilerplate ? rows : rows.filter((row) => !row.scaffold), sectionTimes, fullSource };
 }
 
-// src/editor/layout.ts
+// Go-code-lyrics/src/editor/layout.ts
 function layout(program, width, measure) {
   const rows = [], byLine = new Map();
   const cues = [];
@@ -763,10 +763,10 @@ function layout(program, width, measure) {
   return { rows, byLine, cues, lastEnd };
 }
 
-// src/editor/editor.css
+// Go-code-lyrics/src/editor/editor.css
 var editor_default = ":host { all:initial; display:block; position:absolute; inset:0; pointer-events:none; overflow:hidden; }\r\n* { box-sizing:border-box }\r\n[hidden] { display:none !important }\r\n.stage { --base:17 21 28;--text:#d4d8df;--dim:#727e8b;--edge:#6b79832e;--accent:#8fa873;--band:#9ba95716;--keyword:#c586c0;--type:#4ec9b0;--fn:#dcdcaa;--var:#9cdcfe;--str:#ce9178;--comment:#809a72;--num:#b5cea8;\r\n  position:absolute;inset:0;overflow:hidden;color:var(--text);background:rgb(var(--base) / var(--alpha));font-family:var(--font);font-variant-ligatures:none;user-select:none; }\r\n.stage[data-theme=olive] { --base:26 28 22;--text:#e3ddbd;--dim:#858878;--edge:#a9ae712c;--band:#a4b64d24;--accent:#bac968;--keyword:#f0779a;--fn:#edbd71;--str:#cfda87;--var:#9dcfcc;--type:#a7d2ab }\r\n.stage[data-theme=night] { --base:22 24 39;--text:#c0caf5;--dim:#828caf;--band:#798ccc1f;--accent:#7aa2f7;--keyword:#bb9af7;--fn:#7aa2f7;--str:#9ece6a;--var:#c0caf5;--type:#7dcfff }\r\n.stage[data-fx=true] { background-image:radial-gradient(ellipse at 18% 5%,#8c975d12,transparent 58%),linear-gradient(130deg,transparent 52%,#0002) }\r\n.stage[data-transparent=true] { background:transparent }\r\n.tabs { display:flex;height:var(--tab-height);align-items:stretch;border-bottom:1px solid var(--edge);background:#06090d31;font:500 clamp(11px,1.05vw,16px)/1.2 var(--font);color:var(--text) }\r\n.tab { display:flex;align-items:center;gap:.8em;padding:0 1.6em;border-right:1px solid var(--edge);box-shadow:inset 0 2px var(--accent);background:#ffffff04 }\r\n.go { font:bold italic 1em/1 system-ui;color:#79cad7;letter-spacing:-.08em }\r\n.close { color:var(--dim);font-size:1.15em }\r\n.crumb,.status,.terminal,.suggest { font:12px/1.5 var(--font); }\r\n.crumb { color:var(--dim);padding:5px 2.2%;white-space:pre }\r\n.viewport { position:absolute;overflow:hidden;left:0;right:0; }\r\n.world { position:absolute;top:0;left:0;right:0;transform-origin:0 0;will-change:transform }\r\n.row { position:absolute;width:100%;display:flex;align-items:center;height:var(--lh);line-height:var(--lh);font-size:var(--size);white-space:pre; }\r\n.active-band { position:absolute; inset:0 0 auto; z-index:-1; background:var(--band);box-shadow:inset 0 1px var(--edge),inset 0 -1px var(--edge),inset 2px 0 var(--accent); }\r\n.gutter { display:inline-block;flex:0 0 var(--gutter);padding-right:.9em;text-align:right;font-size:.57em;color:var(--dim);font-variant-numeric:tabular-nums }\r\n.current .gutter { color:var(--text) }\r\n.source { white-space:pre;direction:ltr;unicode-bidi:isolate; }\r\n.str-run { unicode-bidi:isolate }\r\n.keyword { color:var(--keyword) }.type {color:var(--type)}.function {color:var(--fn)}.variable {color:var(--var)}.string {color:var(--str)}.comment {color:var(--comment);font-style:italic}.number {color:var(--num)}\r\n.caret { display:inline-block;width:0;height:1em;position:relative;vertical-align:-.12em }\r\n.caret::after {content:'';position:absolute;left:0;bottom:0;height:1em;width:2px;background:#f2f4dc}\r\n.caret[data-style=block]::after { width:.55em;opacity:.72 }.caret[data-style=underline]::after { width:.55em;height:2px }\r\n.stage[data-glow=true] .caret::after { box-shadow:0 0 .36em #d9e8a7 }\r\n.matching {color:var(--accent);outline:1px solid var(--edge)}\r\n.diagnostic {text-decoration:underline wavy #ef7888;text-underline-offset:.2em}\r\n.ghost { opacity:.63 }\r\n.suggest,.terminal { position:absolute;background:rgb(var(--base) / .96);border:1px solid var(--edge);color:var(--text); }\r\n.suggest { left:var(--gutter);padding:.45em 1em;color:var(--fn) }\r\n.terminal {left:0;bottom:0;width:100%;padding:10px 4%;height:64px;color:var(--dim)}\r\n.terminal b {color:var(--text);font-weight:500;display:block;font-size:10px;letter-spacing:.06em;margin-bottom:4px}\r\n.status {position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;color:var(--dim);padding:3px 2%;border-top:1px solid var(--edge)}\r\n.map {position:absolute;right:1%;top:12%;width:4%;height:66%;opacity:.48}\r\n\r\n.lens {position:absolute;inset:0;isolation:isolate;transform-origin:50% 56%;will-change:transform}\r\n.lens-fx {\r\n  position:absolute;inset:0;pointer-events:none;\r\n  background:\r\n    radial-gradient(ellipse at 48% 49%,transparent 34%,rgb(4 7 11 / .63) 100%),\r\n    linear-gradient(120deg,#c1a65615,transparent 55%,#6a8abb23),\r\n    repeating-linear-gradient(180deg,transparent 0 3px,#08080617 3px 4px);\r\n  opacity:calc(.72 * var(--grade));\r\n}\r\n.lens-fx::after {\r\n  content:'';position:absolute;inset:0;\r\n  background:radial-gradient(ellipse at 56% 51%,transparent 40%,#e0c36538 100%);\r\n  opacity:var(--pulse);\r\n}\r\n.stage[data-transparent=true] .lens-fx {display:none}\r\n.row:not(.current) .source {opacity:calc(1 - .36 * var(--depth,0));filter:blur(calc(.88px * var(--depth,0)))}\r\n.current .source {\r\n  text-shadow:\r\n    calc(-2.2px * var(--chromatic,0)) 0 rgb(233 124 145 / var(--chromatic,0)),\r\n    calc(2.2px * var(--chromatic,0)) 0 rgb(99 200 243 / var(--chromatic,0));\r\n}\r\n.fresh {\r\n  display:inline-block;transform-origin:50% 70%;unicode-bidi:isolate;\r\n  text-shadow:0 0 calc(.72em * var(--spark)) rgb(235 221 159 / calc(var(--spark) * .86));\r\n}\r\n";
 
-// src/motion/effects.ts
+// Go-code-lyrics/src/motion/effects.ts
 var glyphLifetime = 0.24;
 function glyphPose(age, intensity, style) {
   const life = Math.min(1, Math.max(0, age / glyphLifetime));
@@ -797,7 +797,7 @@ function editPose(t, sinceSection, sinceGlyph, settings, reduced) {
   };
 }
 
-// src/editor/view.ts
+// Go-code-lyrics/src/editor/view.ts
 function el(tag, cls, parent, text = "") {
   const node = document.createElement(tag);
   node.className = cls;
@@ -1021,7 +1021,7 @@ var Editor = class {
   }
 };
 
-// src/motion/frame.ts
+// Go-code-lyrics/src/motion/frame.ts
 var clamp = (n) => Math.min(1, Math.max(0, n));
 var ease = (n) => {
   const x = clamp(n);
@@ -1085,7 +1085,7 @@ function frameAt(layout2, lines, keys, sections2, time, hostLine, visible, motio
   return { active, top, zoom, final, sinceSection, band: sample(focus, time, focus[0]?.from ?? active), count: activeLine ? revealed(activeLine, time) : 0 };
 }
 
-// src/folium/mount.ts
+// Go-code-lyrics/src/folium/mount.ts
 var family = "FoliaGoCodeJetBrains";
 var font;
 var owners = 0;
@@ -1222,7 +1222,7 @@ function mount(container, ctx, folium, language) {
   };
 }
 
-// src/client.ts
+// Go-code-lyrics/src/client.ts
 function activate(folium) {
   const { settings } = folium.registries.settingsSections.register({
     id: "lyrics",

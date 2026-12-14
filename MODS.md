@@ -1,8 +1,8 @@
 # 内置模组与来源
 
-纯静态版内置了 40 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
+纯静态版内置了 41 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
 
-## 模组市场（17 个）
+## 模组市场（18 个）
 
 来自 [Folium 模组市场](https://folium-compound.cielaniska.top/) 的 [catalog.json](https://folium-compound.cielaniska.top/catalog.json)。
 
@@ -13,20 +13,21 @@
 | 动感波光 | `wave-light` | 1.6.0 | pomepii | 未声明 | [Zhangyx0824/folia-mod-wave-light](https://github.com/Zhangyx0824/folia-mod-wave-light) |
 | 巨幕歌词动画 | `cinerama` | 1.0.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
 | 已发送 · iMessage 歌词 | `lizi-imessage-504` | 1.0.0 | LIZI | MIT | [woshi32s/folia-mod-lizi-imessage-504](https://github.com/woshi32s/folia-mod-lizi-imessage-504) |
-| 房间 | `room` | 1.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/room](https://github.com/furry-maimai-fork/room) |
-| 文闪 | `wenflash` | 2.0.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
+| 房间 | `room` | 1.0.1 | furry-maimai-fork | 未声明 | [furry-maimai-fork/room](https://github.com/furry-maimai-fork/room) |
+| 文闪 | `wenflash` | 2.0.1 | furry-maimai-fork | 未声明 | [furry-maimai-fork/wenflash](https://github.com/furry-maimai-fork/wenflash) |
 | 星潮·银河 Stardrift | `stardrift` | 1.39.0 | w0w1w2 | 未声明 | [w0w1w2/stardrift](https://github.com/w0w1w2/stardrift) |
 | 甜甜歌词 | `sweet-lyrics` | 2.4.0 | WJK | 未声明 | [zgp2686/sweet-lyrics](https://github.com/zgp2686/sweet-lyrics) |
 | 空白 Blank | `blank` | 1.0.2 | furry-maimai-fork | 未声明 | [furry-maimai-fork/blank](https://github.com/furry-maimai-fork/blank) |
 | 粒子 Particles | `particles3d` | 2.1.0 | furry-maimai-fork | 未声明 | [furry-maimai-fork/particles3d](https://github.com/furry-maimai-fork/particles3d) |
-| 音域回响 Sonic Resonance | `sonic-bg` | 2.1.3 | furry-maimai-fork | 未声明 | [furry-maimai-fork/sonic-bg](https://github.com/furry-maimai-fork/sonic-bg) |
+| 音域回响 Sonic Resonance | `sonic-bg` | 2.1.4 | furry-maimai-fork | 未声明 | [furry-maimai-fork/sonic-bg](https://github.com/furry-maimai-fork/sonic-bg) |
 | 黑胶唱片 | `vinyl-disc` | 1.8.0 | pomepii | 未声明 | [Zhangyx0824/folia-mod-vinyl-disc](https://github.com/Zhangyx0824/folia-mod-vinyl-disc) |
 | 提示词 | `visualizer-prompt` | 1.0.12 | baixiao | MIT | [baixiao0919/folia-visualizer-mods](https://github.com/baixiao0919/folia-visualizer-mods) |
 | 跳一跳歌词特效 | `visualizer-jump` | 1.2.0 | tumuyan | 未声明（见仓库） | [https://cnb.cool/ai-zoomer/fork-from/folia](https://cnb.cool/ai-zoomer/fork-from/folia) |
 | IronTime | `iron-time` | 1.0.0 | voidkio | 未声明 | [voidkio/iron-time](https://github.com/voidkio/iron-time) |
-| Go Code Lyrics | `go-code-lyrics` | 1.2.3 | Go Code Lyrics contributors | AGPL-3.0 | [Sayge1/Go-code-lyrics](https://github.com/Sayge1/Go-code-lyrics) |
+| Go Code Lyrics | `go-code-lyrics` | 1.2.4 | Go Code Lyrics contributors | AGPL-3.0 | [Sayge1/Go-code-lyrics](https://github.com/Sayge1/Go-code-lyrics) |
+| 言叶 | `kotonoha` | 0.1.5 | 2025Bigeye | MIT | [2025Bigeye/kotonoha](https://github.com/2025Bigeye/kotonoha) |
 
-Go Code Lyrics 用的是上游 PR [Sayge1/Go-code-lyrics#1](https://github.com/Sayge1/Go-code-lyrics/pull/1) 的构建（透明背景开关 + 竖屏高度铺满）；市场里的 1.2.3 发行版还没有这两项。
+Go Code Lyrics 1.2.4 已合并上游 PR [Sayge1/Go-code-lyrics#1](https://github.com/Sayge1/Go-code-lyrics/pull/1)（透明背景开关 + 竖屏高度铺满）。言叶是先行测试渠道的 0.x 版本，签名收录。
 
 ## 本机 LIZI 形态（21 个）
 
@@ -62,8 +63,8 @@ Go Code Lyrics 用的是上游 PR [Sayge1/Go-code-lyrics#1](https://github.com/S
 
 | 名称 | 模组 id | 版本 | 作者 | 许可 | 仓库 |
 | --- | --- | --- | --- | --- | --- |
-| 活字印刷 Letterpress | `letterpress` | 1.1.8 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/letterpress](https://github.com/furry-maimai-fork/letterpress) |
-| 字潮 Word Tide | `zichao` | 1.5.0 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/zichao](https://github.com/furry-maimai-fork/zichao) |
+| 活字印刷 Letterpress | `letterpress` | 1.1.9 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/letterpress](https://github.com/furry-maimai-fork/letterpress) |
+| 字潮 Word Tide | `zichao` | 1.5.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/zichao](https://github.com/furry-maimai-fork/zichao) |
 
 ## 没有内置的同类模组
 

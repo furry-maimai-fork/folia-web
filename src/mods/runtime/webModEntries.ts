@@ -69,7 +69,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "room",
         "name": "房间",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "furry-maimai-fork",
         "description": "薄荷绿纵深隧道歌词页：透视地毯、流星与光点、逐词在空间里浮现，支持关键词着色。",
         "permissions": [],
@@ -79,7 +79,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "wenflash",
         "name": "文闪",
-        "version": "2.0.0",
+        "version": "2.0.1",
         "author": "furry-maimai-fork",
         "description": "与 Zilux2 同一套渲染引擎的「文闪」：整句链式排版、镜头跟唱、入场闪烁与纯色块/镂空、湿墨与印刷滤镜；Zilux2 文闪设置面板的参数全部搬入。背景默认半透明（露出宿主背景，保留黑边与镜头），可切完全透明；黑边可单独开关。",
         "permissions": [],
@@ -129,7 +129,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "sonic-bg",
         "name": "音域回响 Sonic Resonance",
-        "version": "2.1.3",
+        "version": "2.1.4",
         "author": "furry-maimai-fork",
         "description": "音域回响三维背景（默认从上方斜俯视）（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：发光柱地形由 8 频段驱动，低频涟漪扩散、漂浮方块随脉冲呼吸，配色跟随主题；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。调参：密度/幅度/范围/垂直/景深/发光/平滑/锐利，以及默认镜头俯角/水平角。three 随包 vendor。纯渲染端，无权限。",
         "permissions": [],
@@ -181,10 +181,20 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "go-code-lyrics",
         "name": "Go Code Lyrics",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "author": "Go Code Lyrics contributors",
         "description": "A cinematic Go editor that types along with Folia's lyric clock.",
         "permissions": [],
+        "experimental": [],
+        "origin": "market"
+    },
+    {
+        "id": "kotonoha",
+        "name": "言叶",
+        "version": "0.1.5",
+        "author": "2025Bigeye",
+        "description": "三行联动歌词动画：罗马音 / 振り仮名 / 中文，逐词对齐并以动态光束相连。开发中（0.x），1.0.0 才是首个完整版本。",
+        "permissions": ["net.fetch"],
         "experimental": [],
         "origin": "market"
     },
@@ -401,7 +411,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "letterpress",
         "name": "活字印刷",
-        "version": "1.1.8",
+        "version": "1.1.9",
         "author": "furry-maimai-fork",
         "description": "从 Aria 的「活字」提取的 Folium 歌词样式：金属铅字字盘、字模飞印、A/B 双纸页、逐字上墨、巨物压印与 30 种版式。",
         "permissions": [],
@@ -411,7 +421,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
     {
         "id": "zichao",
         "name": "字潮 Word Tide",
-        "version": "1.5.0",
+        "version": "1.5.1",
         "author": "furry-maimai-fork",
         "description": "Muci 的「字潮」歌词样式：直接用它的排版与导演脚本和 16 种逐词构图，字体跟随宿主主题，配上热浪、色散、LUT、颗粒与虚焦；背景交给 Folia 自己的封面，模组保持透明。",
         "permissions": [],
