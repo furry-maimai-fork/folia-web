@@ -1,4 +1,4 @@
-// src/mods/runtime/webModEntries.ts
+﻿// src/mods/runtime/webModEntries.ts
 // 随站点发布的内置模组清单（只注册歌词动画和背景的模组），来源见 MODS.md。
 // 改这个文件时也把 public/mods/<id>/ 一起带上。
 
@@ -151,7 +151,7 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "name": "提示词",
         "version": "1.0.12",
         "author": "baixiao",
-        "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带残影飞出，镜头跟着推近、横移。渲染沿用主程序的 Pixi 运行时，装进独立页面，由 Folia 推歌词、主题与时间。歌词字体可在模组设置选本机文件；衬线兜底取自 cdn.jsdmirror.cn。",
+        "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带残影飞出，镜头跟着推近、横移。渲染沿用主程序的 Pixi 运行时，装进独立页面，由 Folia 推歌词、主题与时间。歌词字体可在模组设置选本机文件；衬线兜底使用本机字体。",
         "permissions": [
             "filesystem.data"
         ],
@@ -439,3 +439,4 @@ export const WEB_MOD_ENTRIES: readonly WebModEntry[] = [
         "origin": "local"
     }
 ];
+
