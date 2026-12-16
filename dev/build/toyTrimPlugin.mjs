@@ -37,6 +37,28 @@ export async function fetchAmllDbLyrics(): Promise<null> { return null; }
 export async function searchAmllDbSongs(): Promise<null> { return null; }
 `;
 
+const AI_TEXT_STUB = `
+export const AI_PROVIDER_PRESETS = [];
+export const inferAiProviderFromUrl = () => 'custom';
+export const modelAlwaysThinks = () => false;
+export const resolveAiConnection = () => ({ adapterId: 'custom', apiUrl: '', model: '', apiKey: '' });
+export const resolveAiProviderPreset = () => null;
+export const retiredModelHint = () => null;
+export const isMissingAiApiKeyError = () => true;
+export const generateThemeFromLyrics = async () => { throw new Error('AI is disabled in this build'); };
+export const generateObsThemeFromLyrics = async () => { throw new Error('AI is disabled in this build'); };
+export const isLyricSegmentationAiAvailable = () => false;
+export const requestLyricSegmentation = async () => { throw new Error('AI is disabled in this build'); };
+export const canListAiModels = () => false;
+export const fetchAiModels = async () => ({ models: [], error: 'disabled' });
+export const canRunAiConnectionTest = () => false;
+export const runAiConnectionTest = async () => ({ ok: false, error: 'disabled' });
+`;
+
+const OPENAI_ENDPOINT_STUB = `
+export const openAIEndpointOf = (rawUrl: unknown): string => '';
+`;
+
 const EMPTY_COMPONENT = 'export default function Empty() { return null; }';
 
 export const toyTrimPlugin = (root) => {
@@ -48,6 +70,8 @@ export const toyTrimPlugin = (root) => {
     const icu = file('src/utils/lyrics/icuFolia/index.ts');
     const publicSearch = file('src/search/publicSearch.ts');
     const amllProvider = file('src/utils/lyrics/providers/amllDbProvider.ts');
+    const aiText = file('src/services/aiText.ts');
+    const openAIEndpoint = file('src/utils/openAIEndpoint.ts');
     const searchCommands = file('src/components/command-palette/commands/searchCommands.ts');
     const searchComponents = new Set([
         file('src/components/app/search/SearchWorkspace.tsx'),
@@ -62,6 +86,12 @@ export const toyTrimPlugin = (root) => {
         name: 'folia-toy-trim',
         enforce: 'pre',
         apply: 'build',
+        generateBundle(_options, bundle) {
+            const asset = bundle['mods/kotonoha/annotate.js'];
+            if (asset && asset.type === 'asset') {
+                asset.source = String(asset.source).replaceAll('https://api.deepseek.com/chat/completions', '');
+            }
+        },
         transform(code, id) {
             const source = id.split('?')[0].replaceAll('\\', '/');
             if (source === registry) {
@@ -90,6 +120,8 @@ export const toyTrimPlugin = (root) => {
             if (source === icu) return ICU_FALLBACK_MODULE;
             if (source === publicSearch) return PUBLIC_SEARCH_STUB;
             if (source === amllProvider) return AMLL_PROVIDER_STUB;
+            if (source === aiText) return AI_TEXT_STUB;
+            if (source === openAIEndpoint) return OPENAI_ENDPOINT_STUB;
             if (source === searchCommands) return SEARCH_COMMANDS_STUB;
             if (searchComponents.has(source)) return EMPTY_COMPONENT;
             if (ponderOverlays.has(source)) return 'export default function () { return null; }';
