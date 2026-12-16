@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 // Toy excludes the clockwork renderer and bundled language engines, using the existing ICU fallback.
@@ -82,14 +83,19 @@ export const toyTrimPlugin = (root) => {
         file('src/components/ponder/PonderHintCapsule.tsx'),
     ]);
 
+    let outDir = 'dist-toy';
     return {
         name: 'folia-toy-trim',
         enforce: 'pre',
         apply: 'build',
-        generateBundle(_options, bundle) {
-            const asset = bundle['mods/kotonoha/annotate.js'];
-            if (asset && asset.type === 'asset') {
-                asset.source = String(asset.source).replaceAll('https://api.deepseek.com/chat/completions', '');
+        configResolved(config) {
+            outDir = config.build.outDir;
+        },
+        closeBundle() {
+            const target = path.resolve(root, outDir, 'mods/kotonoha/annotate.js');
+            if (fs.existsSync(target)) {
+                const text = fs.readFileSync(target, 'utf8');
+                fs.writeFileSync(target, text.replaceAll('https://api.deepseek.com/chat/completions', ''));
             }
         },
         transform(code, id) {
