@@ -27,6 +27,16 @@ export const searchCommands: CommandPaletteCommand[] = [];
 export const buildProviderSearchCommands = (providerIds: readonly string[]): CommandPaletteCommand[] => [];
 `;
 
+const AMLL_PROVIDER_STUB = `
+export function clearAmllDbLyricsCache(): void {}
+export function getAmllDbMusicIds(platform: string, song: { qqMid?: string; id: string }): string[] {
+    const ids = platform === 'qq' ? [song.qqMid, song.id] : [song.id];
+    return ids.filter((id, index): id is string => Boolean(id) && ids.indexOf(id) === index);
+}
+export async function fetchAmllDbLyrics(): Promise<null> { return null; }
+export async function searchAmllDbSongs(): Promise<null> { return null; }
+`;
+
 const EMPTY_COMPONENT = 'export default function Empty() { return null; }';
 
 export const toyTrimPlugin = (root) => {
@@ -37,6 +47,7 @@ export const toyTrimPlugin = (root) => {
     const tuningRegistry = file('src/components/visualizer/tuningRegistry.ts');
     const icu = file('src/utils/lyrics/icuFolia/index.ts');
     const publicSearch = file('src/search/publicSearch.ts');
+    const amllProvider = file('src/utils/lyrics/providers/amllDbProvider.ts');
     const searchCommands = file('src/components/command-palette/commands/searchCommands.ts');
     const searchComponents = new Set([
         file('src/components/app/search/SearchWorkspace.tsx'),
@@ -78,6 +89,7 @@ export const toyTrimPlugin = (root) => {
             }
             if (source === icu) return ICU_FALLBACK_MODULE;
             if (source === publicSearch) return PUBLIC_SEARCH_STUB;
+            if (source === amllProvider) return AMLL_PROVIDER_STUB;
             if (source === searchCommands) return SEARCH_COMMANDS_STUB;
             if (searchComponents.has(source)) return EMPTY_COMPONENT;
             if (ponderOverlays.has(source)) return 'export default function () { return null; }';
