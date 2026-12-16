@@ -201,7 +201,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
     },
     plugins: [
-      ...(toyBuild ? [toyTrimPlugin(__dirname), toySdkPlugin()] : []),
+      ...(toyBuild ? [toyTrimPlugin(__dirname)] : []),
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
