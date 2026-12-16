@@ -73,6 +73,7 @@ export const toyTrimPlugin = (root) => {
     const amllProvider = file('src/utils/lyrics/providers/amllDbProvider.ts');
     const aiText = file('src/services/aiText.ts');
     const openAIEndpoint = file('src/utils/openAIEndpoint.ts');
+    const indexCss = file('src/index.css');
     const searchCommands = file('src/components/command-palette/commands/searchCommands.ts');
     const searchComponents = new Set([
         file('src/components/app/search/SearchWorkspace.tsx'),
@@ -92,11 +93,19 @@ export const toyTrimPlugin = (root) => {
             outDir = config.build.outDir;
         },
         closeBundle() {
-            const target = path.resolve(root, outDir, 'mods/kotonoha/annotate.js');
-            if (fs.existsSync(target)) {
-                const text = fs.readFileSync(target, 'utf8');
-                fs.writeFileSync(target, text.replaceAll('https://api.deepseek.com/chat/completions', ''));
-            }
+            const walk = (dir) => {
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                    const full = path.join(dir, entry.name);
+                    if (entry.isDirectory()) walk(full);
+                    else if (entry.name.endsWith('.js')) {
+                        const text = fs.readFileSync(full, 'utf8');
+                        let next = text.replaceAll('https://api.deepseek.com/chat/completions', '').replaceAll('https://cdn.jsdmirror.cn/', './missing/');
+                        if (next !== text) fs.writeFileSync(full, next);
+                    }
+                }
+            };
+            const modsDir = path.resolve(root, outDir, 'mods');
+            if (fs.existsSync(modsDir)) walk(modsDir);
         },
         transform(code, id) {
             const source = id.split('?')[0].replaceAll('\\', '/');
@@ -128,6 +137,7 @@ export const toyTrimPlugin = (root) => {
             if (source === amllProvider) return AMLL_PROVIDER_STUB;
             if (source === aiText) return AI_TEXT_STUB;
             if (source === openAIEndpoint) return OPENAI_ENDPOINT_STUB;
+            if (source === indexCss) return code.replace(/@font-face\s*\{[^}]*jsdmirror\.cn[^}]*\}/g, '');
             if (source === searchCommands) return SEARCH_COMMANDS_STUB;
             if (searchComponents.has(source)) return EMPTY_COMPONENT;
             if (ponderOverlays.has(source)) return 'export default function () { return null; }';
