@@ -1,6 +1,6 @@
 # 内置模组与来源
 
-纯静态版内置了 41 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
+纯静态版内置了 42 个只注册歌词动画 / 背景的模组，全部随站点发布在 `public/mods/<id>/`，默认加载。每个模组目录里保留作者自己的 LICENSE 与 README。
 
 ## 模组市场（18 个）
 
@@ -57,14 +57,15 @@ Go Code Lyrics 1.2.4 已合并上游 PR [Sayge1/Go-code-lyrics#1](https://github
 | LIZI 629 运动路径 | `lizi-629-motionpath` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 | LIZI 631 星轨跟拍 | `lizi-631-startrack` | 1.0.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/lizi-stages](https://github.com/furry-maimai-fork/lizi-stages) |
 
-## 本机其他模组（2 个）
+## 本机其他模组（3 个）
 
-来自本机的 `letterpress` 仓库（从 Aria 的「活字 Letterpress」提取、按 Folium 1 重写的歌词样式）与 `zichao` 仓库（从 Muci 的「字潮」排版引擎提取、按 Folium 1 重写渲染层的歌词样式）。
+来自本机的 `letterpress` 仓库（从 Aria 的「活字 Letterpress」提取、按 Folium 1 重写的歌词样式）、`zichao` 仓库（从 Muci 的「字潮」排版引擎提取、按 Folium 1 重写渲染层的歌词样式）与 `candy-flight`（Zilux2 的「糖果飞行」3D 歌词效果）。
 
 | 名称 | 模组 id | 版本 | 作者 | 许可 | 仓库 |
 | --- | --- | --- | --- | --- | --- |
 | 活字印刷 Letterpress | `letterpress` | 1.1.9 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/letterpress](https://github.com/furry-maimai-fork/letterpress) |
 | 字潮 Word Tide | `zichao` | 1.5.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/zichao](https://github.com/furry-maimai-fork/zichao) |
+| 糖果飞行 Candy Flight | `candy-flight` | 1.3.1 | furry-maimai-fork | AGPL-3.0 | [furry-maimai-fork/candy-flight](https://github.com/furry-maimai-fork/candy-flight) |
 
 ## 没有内置的同类模组
 
