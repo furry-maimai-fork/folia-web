@@ -39,7 +39,7 @@ function toySdkPlugin() {
     transformIndexHtml(html: string) {
       return html.replace(
         '</head>',
-        '    <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>\n  </head>',
+        '    <script src="./toy-sdk.js"></script>\n  </head>',
       );
     },
   };
@@ -201,7 +201,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       },
     },
     plugins: [
-      ...(toyBuild ? [toyTrimPlugin(__dirname)] : []),
+      ...(toyBuild ? [toyTrimPlugin(__dirname), toySdkPlugin()] : []),
       devLyricProxyPlugin(),
       commandPinyinPlugin(),
       traditionalLocalePlugin(),
